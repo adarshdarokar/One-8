@@ -31,6 +31,10 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   background-color: var(--bg-primary);
@@ -59,8 +63,9 @@ body.mobile-menu-open {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   background-color: var(--bg-loader);
   display: flex;
   flex-direction: column;
@@ -759,18 +764,6 @@ body.mobile-menu-open {
   justify-content: center;
 }
 
-.vk-banner-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(25px) brightness(0.92);
-  transform: scale(1.15);
-  opacity: 0.85;
-  pointer-events: none;
-}
-
 .vk-banner-image {
   position: relative;
   z-index: 2;
@@ -1320,5 +1313,20 @@ body.mobile-menu-open {
 
   .mobile-nav-content {
     padding: 24px 14px;
+  }
+}
+
+/* Accessibility: Respect user's reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

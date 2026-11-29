@@ -93,23 +93,29 @@ function WardrobeSection() {
       // Kill any in-flight tweens on these elements
       gsap.killTweensOf([currentEl, nextEl]);
 
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const animDuration = prefersReducedMotion ? 0 : 0.45;
+
       // Set up incoming element before animation, preserving horizontal center
       gsap.set(nextEl, {
         xPercent: -50,
-        x: incomingX,
-        opacity: 0,
+        x: prefersReducedMotion ? 0 : incomingX,
+        opacity: prefersReducedMotion ? 1 : 0,
         visibility: 'visible',
-        scale: 0.96
+        scale: prefersReducedMotion ? 1 : 0.96,
+        force3D: true
       });
 
       // Animate current element exiting horizontally
       gsap.to(currentEl, {
         xPercent: -50,
-        x: outgoingX,
+        x: prefersReducedMotion ? 0 : outgoingX,
         opacity: 0,
-        scale: 0.96,
-        duration: 0.45,
+        scale: prefersReducedMotion ? 1 : 0.96,
+        duration: animDuration,
         ease: 'power2.inOut',
+        force3D: true,
+        overwrite: 'auto',
         onComplete: () => {
           gsap.set(currentEl, { visibility: 'hidden', xPercent: -50, x: 0, scale: 1 });
         }
@@ -121,8 +127,10 @@ function WardrobeSection() {
         x: 0,
         opacity: 1,
         scale: 1,
-        duration: 0.45,
+        duration: animDuration,
         ease: 'power2.inOut',
+        force3D: true,
+        overwrite: 'auto',
         onComplete: () => {
           isAnimating.current = false;
         }
@@ -209,6 +217,7 @@ function WardrobeSection() {
           alt="ONE8 with Virat Kohli"
           className="vk-banner-image"
           loading="lazy"
+          decoding="async"
         />
       </section>
 
@@ -229,6 +238,7 @@ function WardrobeSection() {
           alt="ONE8 Wardrobe"
           className="wardrobe-bg"
           loading="lazy"
+          decoding="async"
         />
 
         {/* Minimal Left Navigation Button */}
@@ -257,6 +267,7 @@ function WardrobeSection() {
                 alt={model.alt}
                 className="wardrobe-model-img"
                 loading="eager"
+                decoding="async"
                 draggable={false}
               />
             </div>

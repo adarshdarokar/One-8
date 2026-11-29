@@ -39,7 +39,9 @@ function HeroBackground({ isLoaded, currentSlide }) {
           src="/assets/Hero-Images/shoe-2.jpg" 
           className="w-full h-full object-cover" 
           style={{ objectPosition: '72% 15%' }} 
-          alt="Chrome-Fusion Core" 
+          alt="Chrome-Fusion Core"
+          decoding="async"
+          fetchPriority="high"
         />
       </div>
 
@@ -53,6 +55,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
           loop 
           muted 
           playsInline 
+          preload="metadata"
           src={videoSrc}
         />
       </div>
@@ -65,7 +68,9 @@ function HeroBackground({ isLoaded, currentSlide }) {
           src="/assets/Hero-Images/shoe.webp" 
           className="w-full h-full object-cover" 
           style={{ objectPosition: 'center 30%' }} 
-          alt="Nitro-Run Silencer" 
+          alt="Nitro-Run Silencer"
+          decoding="async"
+          loading="lazy"
         />
       </div>
 

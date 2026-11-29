@@ -31,7 +31,7 @@ function Hero({ isLoaded }) {
   }, [currentSlide, isLoaded]);
 
   return (
-    <section className="hero-section w-full h-screen relative overflow-hidden">
+    <section className="hero-section w-full relative overflow-hidden">
       {/* Background slide images and video */}
       <HeroBackground isLoaded={isLoaded} currentSlide={currentSlide} />
 
