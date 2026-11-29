@@ -23,6 +23,18 @@ const MODELS = [
     name: 'Victory Knit',
     src: '/assets/models/victory-vk.png',
     alt: 'Virat Kohli in Victory Knit Tracksuit'
+  },
+  {
+    id: 'casual',
+    name: 'Casual Classic',
+    src: '/assets/models/v-casual.png',
+    alt: 'Virat Kohli in Casual Outfit'
+  },
+  {
+    id: 'virat',
+    name: 'White Classic',
+    src: '/assets/models/w-virat.png',
+    alt: 'Virat Kohli in White Classic Outfit'
   }
 ];
 
