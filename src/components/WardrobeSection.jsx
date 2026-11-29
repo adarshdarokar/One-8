@@ -57,6 +57,15 @@ function WardrobeSection() {
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
+  // Initialize GSAP centering on all model elements so xPercent: -50 never drifts
+  useEffect(() => {
+    modelRefs.current.forEach((el) => {
+      if (el) {
+        gsap.set(el, { xPercent: -50, x: 0 });
+      }
+    });
+  }, []);
+
   /**
    * Seamless infinite horizontal navigation in both directions using GSAP.
    * @param {'next' | 'prev'} direction
@@ -84,8 +93,9 @@ function WardrobeSection() {
       // Kill any in-flight tweens on these elements
       gsap.killTweensOf([currentEl, nextEl]);
 
-      // Set up incoming element before animation
+      // Set up incoming element before animation, preserving horizontal center
       gsap.set(nextEl, {
+        xPercent: -50,
         x: incomingX,
         opacity: 0,
         visibility: 'visible',
@@ -94,18 +104,20 @@ function WardrobeSection() {
 
       // Animate current element exiting horizontally
       gsap.to(currentEl, {
+        xPercent: -50,
         x: outgoingX,
         opacity: 0,
         scale: 0.96,
         duration: 0.45,
         ease: 'power2.inOut',
         onComplete: () => {
-          gsap.set(currentEl, { visibility: 'hidden', x: 0 });
+          gsap.set(currentEl, { visibility: 'hidden', xPercent: -50, x: 0, scale: 1 });
         }
       });
 
-      // Animate next element entering horizontally
+      // Animate next element entering horizontally to exact center
       gsap.to(nextEl, {
+        xPercent: -50,
         x: 0,
         opacity: 1,
         scale: 1,
