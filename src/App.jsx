@@ -7,30 +7,35 @@ const WardrobeSection = lazy(() => import('./components/WardrobeSection.jsx'));
 const BackgroundWatermark = lazy(() => import('./components/BackgroundWatermark.jsx'));
 
 function App() {
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [showHero, setShowHero] = useState(false);
+const [isLoaded, setIsLoaded] = useState(false);
+const [showHero, setShowHero] = useState(false);
 
-  return (
-    <>
-      {/* Cinematic Particle Loader Canvas overlay */}
-      {!isLoaded && (
-        <Loader 
-          onStartTransition={() => setShowHero(true)} 
-          onLoaded={() => setIsLoaded(true)} 
-        />
-      )}
-      
-      {/* Main Website Container */}
-      <Suspense fallback={null}>
-        <div id="app-container" className={showHero ? "visible" : "hidden"}>
-          <Navbar isLoaded={showHero} />
-          <Hero isLoaded={showHero} />
-          <WardrobeSection />
-          <BackgroundWatermark />
-        </div>
-      </Suspense>
-    </>
-  );
+const handleStartTransition = () => setShowHero(true);
+const handleLoaded = () => setIsLoaded(true);
+
+return (
+<>
+{!isLoaded && (
+<Loader
+onStartTransition={handleStartTransition}
+onLoaded={handleLoaded}
+/>
+)}
+
+  <Suspense fallback={null}>
+    <main
+      id="app-container"
+      className={showHero ? 'visible' : 'hidden'}
+    >
+      <Navbar isLoaded={showHero} />
+      <Hero isLoaded={showHero} />
+      <WardrobeSection />
+      <BackgroundWatermark />
+    </main>
+  </Suspense>
+</>
+
+);
 }
 
 export default App;
