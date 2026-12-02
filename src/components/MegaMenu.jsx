@@ -101,19 +101,19 @@ function MegaMenu({ activeMenu, isOpen, onMouseEnter, onMouseLeave }) {
             <div className="mega-grid">
               <div className="mega-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/FeaturedImages/Cricket.png" alt="Cricket" />
+                  <img src="/assets/FeaturedImages/Cricket.png" alt="Cricket" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="mega-card-title">Cricket</h3>
               </div>
               <div className="mega-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/FeaturedImages/Active Lifestyle.png" alt="Active Lifestyle" />
+                  <img src="/assets/FeaturedImages/Active Lifestyle.png" alt="Active Lifestyle" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="mega-card-title">Active Lifestyle</h3>
               </div>
               <div className="mega-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/FeaturedImages/Hybird Workout.png" alt="Hybrid Workout" />
+                  <img src="/assets/FeaturedImages/Hybird Workout.png" alt="Hybrid Workout" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="mega-card-title">Hybrid Workout</h3>
               </div>
@@ -125,13 +125,13 @@ function MegaMenu({ activeMenu, isOpen, onMouseEnter, onMouseLeave }) {
             <div className="mega-grid cols-2">
               <div className="mega-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/Women/Gym.png" alt="Gym" />
+                  <img src="/assets/Women/Gym.png" alt="Gym" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="mega-card-title">Gym</h3>
               </div>
               <div className="mega-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/Women/Sneakers.png" alt="Sneakers" />
+                  <img src="/assets/Women/Sneakers.png" alt="Sneakers" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="mega-card-title">Sneakers</h3>
               </div>
@@ -143,19 +143,19 @@ function MegaMenu({ activeMenu, isOpen, onMouseEnter, onMouseLeave }) {
             <div className="mega-grid">
               <div className="mega-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/Men/Seam collection.png" alt="Seam Collection" />
+                  <img src="/assets/Men/Seam collection.png" alt="Seam Collection" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="mega-card-title">Seam Collection</h3>
               </div>
               <div className="mega-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/Men/gym.png" alt="Gym" />
+                  <img src="/assets/Men/gym.png" alt="Gym" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="mega-card-title">Gym</h3>
               </div>
               <div className="mega-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/Men/running.png" alt="Running" />
+                  <img src="/assets/Men/running.png" alt="Running" loading="lazy" decoding="async" />
                 </div>
                 <h3 className="mega-card-title">Running</h3>
               </div>
@@ -167,7 +167,7 @@ function MegaMenu({ activeMenu, isOpen, onMouseEnter, onMouseLeave }) {
             <div className="mega-grid">
               <div className="mega-card release-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/Release Calendar/25 Hour pro.png" alt="25 Hour Pro" />
+                  <img src="/assets/Release Calendar/25 Hour pro.png" alt="25 Hour Pro" loading="lazy" decoding="async" />
                   <button className="card-heart-btn" aria-label="Add to Wishlist" onClick={(e) => e.stopPropagation()}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -179,7 +179,7 @@ function MegaMenu({ activeMenu, isOpen, onMouseEnter, onMouseLeave }) {
               </div>
               <div className="mega-card release-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/Release Calendar/Pro load VI.png" alt="Pro Load VI" />
+                  <img src="/assets/Release Calendar/Pro load VI.png" alt="Pro Load VI" loading="lazy" decoding="async" />
                   <button className="card-heart-btn" aria-label="Add to Wishlist" onClick={(e) => e.stopPropagation()}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -191,7 +191,7 @@ function MegaMenu({ activeMenu, isOpen, onMouseEnter, onMouseLeave }) {
               </div>
               <div className="mega-card release-card" onClick={(e) => e.preventDefault()}>
                 <div className="mega-img-wrapper">
-                  <img src="/assets/Release Calendar/sonic Heap.png" alt="Sonic Heap" />
+                  <img src="/assets/Release Calendar/sonic Heap.png" alt="Sonic Heap" loading="lazy" decoding="async" />
                   <button className="card-heart-btn" aria-label="Add to Wishlist" onClick={(e) => e.stopPropagation()}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>

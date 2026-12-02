@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import MegaMenu from './MegaMenu.jsx';
 
 /**
@@ -245,5 +245,5 @@ function Navbar({ isLoaded }) {
   );
 }
 
-export default Navbar;
+export default memo(Navbar);
 
