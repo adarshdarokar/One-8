@@ -745,7 +745,7 @@ body.mobile-menu-open {
 .section-white-gap {
   width: 100%;
   max-width: 100%;
-  height: clamp(32px, 10vh, 120px);
+  height: clamp(16px, 3vh, 36px);
   background-color: #ffffff;
   display: block;
   flex-shrink: 0;
