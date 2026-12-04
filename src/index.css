@@ -745,7 +745,7 @@ body.mobile-menu-open {
 .section-white-gap {
   width: 100%;
   max-width: 100%;
-  height: clamp(8px, 1.4vh, 16px);
+  height: clamp(6px, 1vh, 12px);
   background-color: #ffffff;
   display: block;
   flex-shrink: 0;
@@ -756,7 +756,7 @@ body.mobile-menu-open {
   position: relative;
   width: 100%;
   max-width: 100%;
-  height: 136px;
+  height: 128px;
   background-color: #ffffff;
   overflow: hidden;
   contain: paint;
@@ -773,7 +773,7 @@ body.mobile-menu-open {
   max-width: 100%;
   object-fit: contain;
   display: block;
-  transform: scale(1.675);
+  transform: scale(1.75);
   transform-origin: center;
 }
 
@@ -943,19 +943,19 @@ body.mobile-menu-open {
 
 @media (max-width: 1024px) {
   .vk-banner-section {
-    height: 108px;
+    height: 102px;
   }
 }
 
 @media (max-width: 768px) {
   .vk-banner-section {
-    height: clamp(68px, 13.5vw, 94px);
+    height: clamp(64px, 12.8vw, 88px);
   }
 }
 
 @media (max-width: 480px) {
   .vk-banner-section {
-    height: clamp(50px, 16.5vw, 70px);
+    height: clamp(48px, 15.5vw, 66px);
   }
 }
 
