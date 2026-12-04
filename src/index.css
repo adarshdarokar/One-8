@@ -745,7 +745,7 @@ body.mobile-menu-open {
 .section-white-gap {
   width: 100%;
   max-width: 100%;
-  height: clamp(16px, 3vh, 36px);
+  height: clamp(8px, 1.4vh, 16px);
   background-color: #ffffff;
   display: block;
   flex-shrink: 0;
@@ -756,7 +756,7 @@ body.mobile-menu-open {
   position: relative;
   width: 100%;
   max-width: 100%;
-  height: 200px;
+  height: 136px;
   background-color: #ffffff;
   overflow: hidden;
   contain: paint;
@@ -943,19 +943,19 @@ body.mobile-menu-open {
 
 @media (max-width: 1024px) {
   .vk-banner-section {
-    height: 160px;
+    height: 108px;
   }
 }
 
 @media (max-width: 768px) {
   .vk-banner-section {
-    height: clamp(100px, 20vw, 140px);
+    height: clamp(68px, 13.5vw, 94px);
   }
 }
 
 @media (max-width: 480px) {
   .vk-banner-section {
-    height: clamp(75px, 24vw, 105px);
+    height: clamp(50px, 16.5vw, 70px);
   }
 }
 
