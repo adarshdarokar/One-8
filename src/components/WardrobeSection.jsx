@@ -286,6 +286,18 @@ function WardrobeSection() {
           </svg>
         </button>
       </section>
+
+      {/* Bottom-left Wardrobe Slider Graphic */}
+      <div className="wardrobe-slider-container">
+        <img
+          src="/assets/logo/slider.png"
+          alt="ONE8 Wardrobe Slider"
+          className="wardrobe-slider-img"
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+        />
+      </div>
     </div>
   );
 }
