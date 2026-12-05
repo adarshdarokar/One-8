@@ -356,7 +356,7 @@ body.mobile-menu-open {
   top: 0;
   left: 0;
   width: 100%;
-  height: min(580px, 88dvh);
+  height: min(580px, 100dvh);
   background: #ffffff;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   z-index: 900;
@@ -381,10 +381,10 @@ body.mobile-menu-open {
 
 /* LEFT SIDEBAR */
 .mega-menu-sidebar {
-  width: 300px;
+  width: 330px;
   background: #f7f7f7;
   border-right: 1px solid #e5e5e5;
-  padding: 115px 32px 35px 60px;
+  padding: 123px 32px 35px 40px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -466,10 +466,10 @@ body.mobile-menu-open {
 .mega-menu-main {
   flex: 1;
   position: relative;
-  padding: 115px 50px 35px 50px;
+  padding: 123px 16px 32px 94px;
   height: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   overflow: hidden;
 }
 
@@ -506,9 +506,9 @@ body.mobile-menu-open {
 .mega-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  gap: 9px;
   width: 100%;
-  max-width: 1140px;
+  max-width: 100%;
   z-index: 2;
 }
 
@@ -555,13 +555,15 @@ body.mobile-menu-open {
 }
 
 .mega-card-title {
-  font-family: var(--font-luxury);
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: #333333;
-  margin-top: 16px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #111111;
+  text-align: left;
+  margin-top: 7px;
   transition: color var(--transition-fast);
 }
 
