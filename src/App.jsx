@@ -4,6 +4,7 @@ import Loader from './components/Loader.jsx';
 const Navbar = lazy(() => import('./components/Navbar.jsx'));
 const Hero = lazy(() => import('./components/Hero.jsx'));
 const WardrobeSection = lazy(() => import('./components/WardrobeSection.jsx'));
+const CollectionSection = lazy(() => import('./components/CollectionSection.jsx'));
 const BackgroundWatermark = lazy(() => import('./components/BackgroundWatermark.jsx'));
 
 function App() {
@@ -30,6 +31,7 @@ onLoaded={handleLoaded}
       <Navbar isLoaded={showHero} />
       <Hero isLoaded={showHero} />
       <WardrobeSection />
+      <CollectionSection />
       <BackgroundWatermark />
     </main>
   </Suspense>
