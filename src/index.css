@@ -946,26 +946,26 @@ body.mobile-menu-open {
 
 .collection-inner {
   width: 100%;
-  max-width: 1500px;
+  max-width: min(90vw, 1280px);
   margin: 0 auto;
 }
 
 .collection-heading {
   font-family: var(--font-luxury);
-  font-size: clamp(1.45rem, 2.4vw, 2.35rem);
+  font-size: clamp(1.35rem, 2.2vw, 2.15rem);
   font-weight: 700;
   letter-spacing: 0.18em;
   line-height: 1.2;
   text-transform: uppercase;
   text-align: center;
   color: #3a3a3a;
-  margin-bottom: clamp(28px, 3vw, 44px);
+  margin-bottom: clamp(20px, 2.4vw, 34px);
 }
 
 .collection-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: clamp(32px, 5vw, 84px);
+  gap: clamp(24px, 4.2vw, 72px);
   align-items: start;
   width: 100%;
 }
@@ -979,31 +979,30 @@ body.mobile-menu-open {
   cursor: pointer;
   padding: 4px;
   transform-origin: center center;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner--men {
-  transform: translateX(-8px) rotate(-1.4deg);
+  transform: translate3d(-6px, 0, 0) rotate(-1.3deg);
 }
 
 .collection-banner--women {
-  margin-top: clamp(22px, 3.2vw, 46px);
-  transform: translateX(8px) rotate(1.4deg);
+  margin-top: clamp(18px, 2.6vw, 36px);
+  transform: translate3d(6px, 0, 0) rotate(1.3deg);
 }
 
 .collection-banner--men:hover,
 .collection-banner--men:focus-visible {
-  transform: translateX(16px) rotate(-0.35deg) scale(1.022);
+  transform: translate3d(14px, 0, 0) rotate(-0.3deg) scale(1.018);
 }
 
 .collection-banner--women:hover,
 .collection-banner--women:focus-visible {
-  transform: translateX(-16px) rotate(0.35deg) scale(1.022);
+  transform: translate3d(-14px, 0, 0) rotate(0.3deg) scale(1.018);
 }
 
 .collection-banner:active .collection-banner-frame {
-  transform: scale(0.988);
+  transform: scale(0.99);
 }
 
 .collection-banner-code {
@@ -1014,22 +1013,21 @@ body.mobile-menu-open {
   line-height: 1.4;
   text-transform: uppercase;
   color: #8c8c8c;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   display: block;
-  transition: color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner:hover .collection-banner-code,
 .collection-banner:focus-visible .collection-banner-code {
-  color: #3a3a3a;
-  transform: translateX(3px);
+  opacity: 0.95;
+  transform: translate3d(3px, 0, 0);
 }
 
 .collection-banner-stage {
   display: flex;
   align-items: stretch;
-  gap: clamp(10px, 1.2vw, 18px);
+  gap: clamp(10px, 1.1vw, 16px);
   width: 100%;
 }
 
@@ -1037,11 +1035,12 @@ body.mobile-menu-open {
   position: relative;
   flex: 1;
   min-width: 0;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
+  max-height: clamp(360px, 62dvh, 580px);
   overflow: hidden;
   background-color: #f4f4f4;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  contain: layout style paint;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner-img {
@@ -1050,28 +1049,26 @@ body.mobile-menu-open {
   object-fit: cover;
   object-position: center top;
   display: block;
-  image-rendering: -webkit-optimize-contrast;
-  filter: saturate(0.8) contrast(0.92) brightness(1.03);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  opacity: 0.92;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner:hover .collection-banner-img,
 .collection-banner:focus-visible .collection-banner-img {
-  transform: scale(1.025);
-  filter: saturate(0.92) contrast(0.97) brightness(1.01);
+  transform: scale(1.02);
+  opacity: 1;
 }
 
 .collection-banner-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(to top,
-      rgba(20, 20, 20, 0.45) 0%,
-      rgba(20, 20, 20, 0.1) 40%,
-      rgba(20, 20, 20, 0) 100%);
+      rgba(15, 15, 15, 0.48) 0%,
+      rgba(15, 15, 15, 0.1) 40%,
+      rgba(15, 15, 15, 0) 100%);
   pointer-events: none;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.4s ease;
 }
 
 .collection-banner:hover .collection-banner-overlay,
@@ -1079,26 +1076,60 @@ body.mobile-menu-open {
   opacity: 0.85;
 }
 
-.collection-banner-label {
+.collection-banner-footer {
   position: absolute;
-  left: clamp(20px, 2.2vw, 32px);
-  bottom: clamp(20px, 2.2vw, 32px);
+  left: clamp(16px, 2vw, 28px);
+  right: clamp(16px, 2vw, 28px);
+  bottom: clamp(16px, 2vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 2;
+}
+
+.collection-banner-label {
   font-family: var(--font-luxury);
-  font-size: clamp(1.2rem, 1.75vw, 1.7rem);
+  font-size: clamp(1.15rem, 1.65vw, 1.6rem);
   font-weight: 600;
   letter-spacing: 0.22em;
   line-height: 1.1;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
-  z-index: 2;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    letter-spacing 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  color: rgba(255, 255, 255, 0.92);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner:hover .collection-banner-label,
 .collection-banner:focus-visible .collection-banner-label {
-  transform: translateY(-3px);
-  letter-spacing: 0.26em;
+  transform: translate3d(0, -2px, 0);
+}
+
+.collection-shop-btn {
+  font-family: var(--font-luxury);
+  font-size: clamp(10px, 0.78vw, 11.5px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: rgba(10, 10, 10, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  padding: clamp(7px, 0.7vw, 10px) clamp(14px, 1.3vw, 20px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.collection-shop-btn:hover,
+.collection-shop-btn:focus-visible {
+  background-color: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+  transform: translate3d(0, -1px, 0);
+}
+
+.collection-shop-btn:active {
+  transform: scale(0.97);
 }
 
 /* Right-side Vertical Editorial Rail & Synchronized ONE8 Line Animation */
@@ -1124,12 +1155,12 @@ body.mobile-menu-open {
   text-transform: uppercase;
   color: #9a9a9a;
   white-space: nowrap;
-  transition: color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.4s ease;
 }
 
 .collection-banner:hover .collection-rail-text,
 .collection-banner:focus-visible .collection-rail-text {
-  color: #3a3a3a;
+  opacity: 1;
 }
 
 .collection-rail-track {
@@ -1138,7 +1169,7 @@ body.mobile-menu-open {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  height: clamp(96px, 12vw, 168px);
+  height: clamp(88px, 10vw, 148px);
   width: 18px;
 }
 
@@ -1147,9 +1178,8 @@ body.mobile-menu-open {
   flex-direction: column;
   align-items: center;
   margin-bottom: 6px;
-  transform: translateY(0);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-rail-ring-lg {
@@ -1175,8 +1205,7 @@ body.mobile-menu-open {
   background-color: #4a4a4a;
   transform-origin: bottom center;
   transform: scaleY(0.45);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner:hover .collection-rail-line,
@@ -1186,20 +1215,24 @@ body.mobile-menu-open {
 
 .collection-banner:hover .collection-rail-mark,
 .collection-banner:focus-visible .collection-rail-mark {
-  transform: translateY(-28px);
+  transform: translate3d(0, -24px, 0);
 }
 
 @media (max-width: 1024px) {
   .collection-inner {
-    width: 92vw;
+    max-width: 92vw;
   }
 
   .collection-grid {
-    gap: clamp(24px, 4vw, 48px);
+    gap: clamp(20px, 3.5vw, 44px);
+  }
+
+  .collection-banner-frame {
+    max-height: clamp(320px, 56dvh, 480px);
   }
 
   .collection-banner--women {
-    margin-top: 24px;
+    margin-top: 20px;
   }
 }
 
@@ -1210,7 +1243,7 @@ body.mobile-menu-open {
   }
 
   .collection-inner {
-    width: 100%;
+    max-width: 100%;
   }
 
   .collection-grid {
@@ -1228,7 +1261,11 @@ body.mobile-menu-open {
   .collection-banner--men:focus-visible,
   .collection-banner--women:hover,
   .collection-banner--women:focus-visible {
-    transform: scale(1.015);
+    transform: scale(1.01);
+  }
+
+  .collection-banner-frame {
+    max-height: 70dvh;
   }
 
   .collection-banner-rail {

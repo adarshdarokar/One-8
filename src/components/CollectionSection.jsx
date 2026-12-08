@@ -1,10 +1,11 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 
 const COLLECTIONS = [
   {
     id: 'men',
     code: '00. // MENS WEAR',
     label: 'MEN',
+    href: '#men',
     src: '/assets/banner/virat-banner.png',
     alt: 'ONE8 Men Collection',
   },
@@ -12,6 +13,7 @@ const COLLECTIONS = [
     id: 'women',
     code: '00. // WOMENS WEAR',
     label: 'WOMEN',
+    href: '#women',
     src: '/assets/banner/smriti-banner.png',
     alt: 'ONE8 Women Collection',
   },
@@ -20,10 +22,22 @@ const COLLECTIONS = [
 /**
  * CollectionSection Component for ONE8.
  * Renders "THE ONE8 COLLECTION" heading and two interactive editorial category banners (MEN, WOMEN)
- * with synchronized image and vertical ONE8 line hover animations.
+ * with GPU-composited hover animations and independent SHOP NOW actions.
  */
 function CollectionSection() {
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [shopTriggered, setShopTriggered] = useState(null);
+
+  const handleBannerClick = useCallback((e, id) => {
+    e.preventDefault();
+    setSelectedCategory(id);
+  }, []);
+
+  const handleShopClick = useCallback((e, id) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setShopTriggered(id);
+  }, []);
 
   return (
     <section className="collection-section" aria-labelledby="collection-heading">
@@ -36,13 +50,10 @@ function CollectionSection() {
           {COLLECTIONS.map((item) => (
             <a
               key={item.id}
-              href={`#${item.id}`}
+              href={item.href}
               className={`collection-banner collection-banner--${item.id}${selectedCategory === item.id ? ' is-selected' : ''}`}
               aria-label={`Explore ONE8 ${item.label} Collection`}
-              onClick={(e) => {
-                e.preventDefault();
-                setSelectedCategory(item.id);
-              }}
+              onClick={(e) => handleBannerClick(e, item.id)}
             >
               <span className="collection-banner-code">{item.code}</span>
 
@@ -57,7 +68,17 @@ function CollectionSection() {
                     draggable={false}
                   />
                   <div className="collection-banner-overlay" aria-hidden="true" />
-                  <span className="collection-banner-label">{item.label}</span>
+                  <div className="collection-banner-footer">
+                    <span className="collection-banner-label">{item.label}</span>
+                    <button
+                      type="button"
+                      className={`collection-shop-btn${shopTriggered === item.id ? ' is-clicked' : ''}`}
+                      aria-label={`Shop Now ${item.label} Collection`}
+                      onClick={(e) => handleShopClick(e, item.id)}
+                    >
+                      SHOP NOW
+                    </button>
+                  </div>
                 </div>
 
                 <div className="collection-banner-rail" aria-hidden="true">
