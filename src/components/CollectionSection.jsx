@@ -5,14 +5,14 @@ const COLLECTIONS = [
     id: 'men',
     code: '00. // MENS WEAR',
     label: 'MEN',
-    src: '/assets/Men/Seam collection.png',
+    src: '/assets/banner/virat-banner.png',
     alt: 'ONE8 Men Collection',
   },
   {
     id: 'women',
     code: '00. // WOMENS WEAR',
     label: 'WOMEN',
-    src: '/assets/Women/Gym.png',
+    src: '/assets/banner/smriti-banner.png',
     alt: 'ONE8 Women Collection',
   },
 ];
