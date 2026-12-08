@@ -939,9 +939,9 @@ body.mobile-menu-open {
   width: 100%;
   max-width: 100%;
   background-color: #ffffff;
-  margin-top: clamp(-88px, -6.2vw, -28px);
+  margin-top: clamp(-60px, -4.2vw, -16px);
   padding: clamp(22px, 2.5vw, 36px) clamp(16px, 3vw, 44px) clamp(56px, 6.5vw, 96px);
-  z-index: 10;
+  z-index: 11;
 }
 
 .collection-inner {
@@ -952,14 +952,15 @@ body.mobile-menu-open {
 
 .collection-heading {
   font-family: var(--font-luxury);
-  font-size: clamp(1.35rem, 2.2vw, 2.15rem);
+  font-size: clamp(1.25rem, 2.05vw, 2rem);
   font-weight: 700;
   letter-spacing: 0.18em;
   line-height: 1.2;
   text-transform: uppercase;
   text-align: center;
   color: #3a3a3a;
-  margin-bottom: clamp(20px, 2.4vw, 34px);
+  width: 100%;
+  margin-bottom: clamp(16px, 1.8vw, 26px);
 }
 
 .collection-grid {
