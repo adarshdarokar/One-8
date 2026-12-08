@@ -965,7 +965,7 @@ body.mobile-menu-open {
 .collection-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: clamp(24px, 4.2vw, 72px);
+  gap: clamp(28px, 4.5vw, 76px);
   align-items: start;
   width: 100%;
 }
@@ -979,26 +979,26 @@ body.mobile-menu-open {
   cursor: pointer;
   padding: 4px;
   transform-origin: center center;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner--men {
-  transform: translate3d(-6px, 0, 0) rotate(-1.3deg);
+  transform: translate3d(-6px, 0, 0) rotate(-1.2deg);
 }
 
 .collection-banner--women {
-  margin-top: clamp(18px, 2.6vw, 36px);
-  transform: translate3d(6px, 0, 0) rotate(1.3deg);
+  margin-top: clamp(20px, 2.8vw, 40px);
+  transform: translate3d(6px, 0, 0) rotate(1.2deg);
 }
 
 .collection-banner--men:hover,
 .collection-banner--men:focus-visible {
-  transform: translate3d(14px, 0, 0) rotate(-0.3deg) scale(1.018);
+  transform: translate3d(12px, 0, 0) rotate(-0.25deg) scale(1.018);
 }
 
 .collection-banner--women:hover,
 .collection-banner--women:focus-visible {
-  transform: translate3d(-14px, 0, 0) rotate(0.3deg) scale(1.018);
+  transform: translate3d(-12px, 0, 0) rotate(0.25deg) scale(1.018);
 }
 
 .collection-banner:active .collection-banner-frame {
@@ -1078,9 +1078,9 @@ body.mobile-menu-open {
 
 .collection-banner-footer {
   position: absolute;
-  left: clamp(16px, 2vw, 28px);
-  right: clamp(16px, 2vw, 28px);
-  bottom: clamp(16px, 2vw, 28px);
+  left: clamp(18px, 2vw, 28px);
+  right: clamp(18px, 2vw, 28px);
+  bottom: clamp(14px, 1.8vw, 24px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1095,8 +1095,8 @@ body.mobile-menu-open {
   letter-spacing: 0.22em;
   line-height: 1.1;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  color: rgba(255, 255, 255, 0.94);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner:hover .collection-banner-label,
@@ -1109,11 +1109,16 @@ body.mobile-menu-open {
   font-size: clamp(10px, 0.78vw, 11.5px);
   font-weight: 600;
   letter-spacing: 0.18em;
+  line-height: 1;
   text-transform: uppercase;
   color: #ffffff;
-  background: rgba(10, 10, 10, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  padding: clamp(7px, 0.7vw, 10px) clamp(14px, 1.3vw, 20px);
+  background: rgba(10, 10, 10, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  min-height: 36px;
+  padding: 0 clamp(16px, 1.4vw, 22px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease,
@@ -1166,15 +1171,15 @@ body.mobile-menu-open {
 .collection-rail-track {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  height: clamp(110px, 12vw, 175px);
+  height: clamp(120px, 13vw, 185px);
   width: 22px;
   overflow: visible;
 }
 
 .collection-rail-slider-img {
-  width: clamp(110px, 12vw, 175px);
+  width: clamp(120px, 13vw, 185px);
   max-width: none;
   height: auto;
   flex-shrink: 0;
@@ -1182,8 +1187,8 @@ body.mobile-menu-open {
   opacity: 0.85;
   transform-origin: center center;
   transform: rotate(-90deg) translate3d(0, 0, 0);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .collection-banner:hover .collection-rail-slider-img,
