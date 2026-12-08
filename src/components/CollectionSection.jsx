@@ -84,11 +84,14 @@ function CollectionSection() {
                 <div className="collection-banner-rail" aria-hidden="true">
                   <span className="collection-rail-text">ENGINEERED FOR COMFORT</span>
                   <div className="collection-rail-track">
-                    <span className="collection-rail-mark">
-                      <span className="collection-rail-ring-lg" />
-                      <span className="collection-rail-ring-sm" />
-                    </span>
-                    <span className="collection-rail-line" />
+                    <img
+                      src="/assets/logo/slider.png"
+                      alt=""
+                      className="collection-rail-slider-img"
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
                   </div>
                 </div>
               </div>

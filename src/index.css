@@ -1166,56 +1166,30 @@ body.mobile-menu-open {
 .collection-rail-track {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  height: clamp(88px, 10vw, 148px);
-  width: 18px;
+  justify-content: center;
+  height: clamp(110px, 12vw, 175px);
+  width: 22px;
+  overflow: visible;
 }
 
-.collection-rail-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 6px;
-  transform: translate3d(0, 0, 0);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.collection-rail-ring-lg {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 1.5px solid #4a4a4a;
+.collection-rail-slider-img {
+  width: clamp(110px, 12vw, 175px);
+  max-width: none;
+  height: auto;
+  flex-shrink: 0;
   display: block;
+  opacity: 0.85;
+  transform-origin: center center;
+  transform: rotate(-90deg) translate3d(0, 0, 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.collection-rail-ring-sm {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1.5px solid #4a4a4a;
-  margin-top: -2px;
-  display: block;
-}
-
-.collection-rail-line {
-  width: 1.5px;
-  height: 100%;
-  background-color: #4a4a4a;
-  transform-origin: bottom center;
-  transform: scaleY(0.45);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.collection-banner:hover .collection-rail-line,
-.collection-banner:focus-visible .collection-rail-line {
-  transform: scaleY(1);
-}
-
-.collection-banner:hover .collection-rail-mark,
-.collection-banner:focus-visible .collection-rail-mark {
-  transform: translate3d(0, -24px, 0);
+.collection-banner:hover .collection-rail-slider-img,
+.collection-banner:focus-visible .collection-rail-slider-img {
+  opacity: 1;
+  transform: rotate(-90deg) translate3d(18px, 0, 0);
 }
 
 @media (max-width: 1024px) {
@@ -1278,7 +1252,12 @@ body.mobile-menu-open {
   }
 
   .collection-rail-track {
-    height: 84px;
+    height: 96px;
+    width: 18px;
+  }
+
+  .collection-rail-slider-img {
+    width: 96px;
   }
 }
 
