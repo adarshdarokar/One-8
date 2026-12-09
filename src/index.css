@@ -1275,15 +1275,15 @@ body.mobile-menu-open {
   position: relative;
   width: 100%;
   max-width: 100%;
-  background-color: #f8f8f7;
-  padding: clamp(48px, 5.5vw, 84px) clamp(16px, 4vw, 60px) clamp(56px, 6.5vw, 92px);
+  background-color: #faf7f5;
+  padding: clamp(52px, 5.5vw, 84px) clamp(20px, 3vw, 48px) clamp(60px, 6.5vw, 96px);
   z-index: 10;
-  border-top: 1px solid #ececea;
+  border-top: 1px solid #ece8e5;
 }
 
 .cricket-inner {
   width: 100%;
-  max-width: 1360px;
+  max-width: min(94vw, 1480px);
   margin: 0 auto;
 }
 
@@ -1292,7 +1292,7 @@ body.mobile-menu-open {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: clamp(24px, 2.8vw, 36px);
+  margin-bottom: clamp(28px, 3vw, 40px);
 }
 
 .cricket-header-left {
@@ -1301,62 +1301,77 @@ body.mobile-menu-open {
   align-items: flex-start;
 }
 
+.cricket-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
 .cricket-eyebrow {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #7a7a7a;
-  margin-bottom: 6px;
+  color: #555555;
+}
+
+.cricket-eyebrow-line {
+  width: 56px;
+  height: 1px;
+  background-color: #999999;
+  display: inline-block;
 }
 
 .cricket-heading {
   font-family: var(--font-luxury);
-  font-size: clamp(1.65rem, 2.6vw, 2.45rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.9rem, 2.75vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
   line-height: 1.15;
-  color: #0a0a0a;
-  margin-bottom: 16px;
+  color: #1a1a1a;
+  margin-bottom: 18px;
 }
 
 .cricket-tabs {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 10px;
 }
 
 .cricket-tab {
-  background: none;
-  border: none;
-  border-bottom: 1.5px solid transparent;
-  padding: 4px 0 6px;
-  font-family: var(--font-luxury);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #6f6f6f;
+  background: transparent;
+  border: 1px solid #333333;
+  border-radius: 9999px;
+  padding: 9px 26px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #1a1a1a;
   cursor: pointer;
-  transition: color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 .cricket-tab.active {
-  color: #0a0a0a;
-  border-bottom-color: #0a0a0a;
+  background-color: #1a1a1a;
+  border-color: #1a1a1a;
+  color: #ffffff;
 }
 
 .cricket-tab.disabled {
-  color: #b5b5b5;
+  border-color: #888888;
+  color: #555555;
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: 0.65;
 }
 
 .cricket-header-right {
   display: flex;
-  align-items: center;
-  gap: 24px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
 }
 
 .cricket-description {
@@ -1364,40 +1379,41 @@ body.mobile-menu-open {
   font-size: 13px;
   font-weight: 400;
   line-height: 1.5;
-  color: #666666;
-  max-width: 300px;
+  color: #555555;
+  max-width: 280px;
   text-align: right;
 }
 
 .cricket-nav-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .cricket-arrow-btn {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: #ffffff;
-  border: 1px solid #dfdfdd;
-  color: #0a0a0a;
+  border: 1px solid #d9d5d2;
+  color: #1a1a1a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease,
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+    opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cricket-arrow-btn:hover:not(:disabled) {
-  background-color: #0a0a0a;
+.cricket-arrow-btn:not(:disabled).next,
+.cricket-arrow-btn:not(:disabled):hover {
+  background-color: #1a1a1a;
   color: #ffffff;
-  border-color: #0a0a0a;
+  border-color: #1a1a1a;
 }
 
 .cricket-arrow-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -1423,44 +1439,75 @@ body.mobile-menu-open {
 .cricket-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(12px, 1.35vw, 20px);
+  gap: clamp(14px, 1.35vw, 20px);
   width: 100%;
 }
 
 /* Product Card */
 .cricket-card {
-  background-color: #ffffff;
-  border: 1px solid #ebebea;
+  background-color: #f6f6f6;
+  border: 1px solid #e6e3e0;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   transition: border-color 0.3s ease, box-shadow 0.3s ease,
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cricket-card:hover {
-  border-color: #d4d4d1;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.045);
+  border-color: #d4cfcb;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.045);
   transform: translate3d(0, -2px, 0);
 }
 
 .cricket-card-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  background-color: #f4f4f2;
-  padding: 18px;
+  aspect-ratio: 1 / 0.86;
+  background-color: transparent;
+  padding: 28px 0 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
+.cricket-card-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background: #1a1a1a;
+  border-radius: 9999px;
+  padding: 5px 12px;
+  z-index: 2;
+}
+
 .cricket-card-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center center;
   display: block;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cricket-card--shoes .cricket-card-img {
+  transform: scale(1.22);
+}
+
+.cricket-card--shoes:hover .cricket-card-img {
+  transform: scale(1.27);
+}
+
+.cricket-card--clothing .cricket-card-media {
+  padding: 20px 10px 4px;
 }
 
 .cricket-card:hover .cricket-card-img {
@@ -1469,31 +1516,28 @@ body.mobile-menu-open {
 
 .cricket-wishlist-btn {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e6e6e4;
-  color: #555555;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  color: #1a1a1a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 2;
-  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .cricket-wishlist-btn:hover,
 .cricket-wishlist-btn.active {
-  color: #0a0a0a;
-  border-color: #0a0a0a;
-  background: #ffffff;
+  transform: scale(1.1);
 }
 
 .cricket-card-body {
-  padding: 14px 14px 16px;
+  padding: 6px 16px 16px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -1503,36 +1547,51 @@ body.mobile-menu-open {
   font-family: var(--font-ui);
   font-size: 9.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #888888;
+  color: #6e6e6e;
   margin-bottom: 4px;
 }
 
 .cricket-card-title {
-  font-family: var(--font-luxury);
+  font-family: var(--font-ui);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
-  color: #0a0a0a;
-  margin-bottom: 10px;
+  color: #1a1a1a;
+  margin-bottom: 6px;
 }
 
 .cricket-card-rating {
   display: flex;
   align-items: center;
   gap: 4px;
+  font-family: var(--font-ui);
   font-size: 11.5px;
-  color: #555555;
-  margin-bottom: 6px;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+}
+
+.cricket-rating-star {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.cricket-rating-val {
+  font-weight: 600;
+}
+
+.cricket-rating-count {
+  color: #6e6e6e;
+  font-weight: 400;
 }
 
 .cricket-card-price {
   font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  color: #0a0a0a;
-  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12px;
 }
 
 .cricket-card-footer {
@@ -1541,7 +1600,6 @@ body.mobile-menu-open {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 6px;
 }
 
 .cricket-swatches {
@@ -1551,19 +1609,19 @@ body.mobile-menu-open {
 }
 
 .cricket-swatch {
-  width: 12px;
-  height: 12px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  border: 1px solid #d5d2cf;
   display: inline-block;
 }
 
 .cricket-cart-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #f5f5f3;
-  border: 1px solid #e5e5e3;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #dcd8d5;
   color: #1a1a1a;
   display: inline-flex;
   align-items: center;
@@ -1574,9 +1632,9 @@ body.mobile-menu-open {
 
 .cricket-cart-btn:hover,
 .cricket-cart-btn.active {
-  background-color: #0a0a0a;
+  background-color: #1a1a1a;
   color: #ffffff;
-  border-color: #0a0a0a;
+  border-color: #1a1a1a;
 }
 
 /* Pagination Indicators (Exactly 2 Slides) */

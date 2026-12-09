@@ -56,7 +56,10 @@ function CricketCollection() {
         {/* Section Header */}
         <div className="cricket-header">
           <div className="cricket-header-left">
-            <span className="cricket-eyebrow">ONE8 FOOTWEAR</span>
+            <div className="cricket-eyebrow-row">
+              <span className="cricket-eyebrow">ONE8 FOOTWEAR</span>
+              <span className="cricket-eyebrow-line" aria-hidden="true" />
+            </div>
             <h2 id="cricket-heading" className="cricket-heading">
               Cricket Collection
             </h2>
@@ -68,7 +71,7 @@ function CricketCollection() {
                 aria-selected={activeTab === 'men'}
                 className={`cricket-tab${activeTab === 'men' ? ' active' : ''}`}
               >
-                MEN
+                Men
               </button>
               <button
                 type="button"
@@ -79,7 +82,7 @@ function CricketCollection() {
                 className="cricket-tab disabled"
                 title="Coming Soon"
               >
-                WOMEN
+                Women
               </button>
             </div>
           </div>
@@ -137,8 +140,11 @@ function CricketCollection() {
                     const isInCart = Boolean(cartAdded[product.id]);
 
                     return (
-                      <article key={product.id} className="cricket-card">
+                      <article key={product.id} className={`cricket-card cricket-card--${slide.id}`}>
                         <div className="cricket-card-media">
+                          {product.badge && (
+                            <span className="cricket-card-badge">{product.badge}</span>
+                          )}
                           <button
                             type="button"
                             className={`cricket-wishlist-btn${isWishlisted ? ' active' : ''}`}
@@ -147,8 +153,8 @@ function CricketCollection() {
                             aria-pressed={isWishlisted}
                           >
                             <svg
-                              width="15"
-                              height="15"
+                              width="18"
+                              height="18"
                               viewBox="0 0 24 24"
                               fill={isWishlisted ? 'currentColor' : 'none'}
                               stroke="currentColor"
@@ -165,7 +171,7 @@ function CricketCollection() {
                             alt={product.alt}
                             className="cricket-card-img"
                             loading={currentSlide === slideIdx ? 'eager' : 'lazy'}
-                            decoding="async"
+                            decoding={currentSlide === slideIdx ? 'sync' : 'async'}
                             draggable={false}
                           />
                         </div>
@@ -174,17 +180,16 @@ function CricketCollection() {
                           <span className="cricket-card-category">{product.category}</span>
                           <h3 className="cricket-card-title">{product.name}</h3>
 
-                          {product.rating !== undefined && product.reviewCount !== undefined && (
+                          {product.rating && product.reviews && (
                             <div className="cricket-card-rating">
-                              <span>{product.rating}</span>
-                              <span>({product.reviewCount})</span>
+                              <span className="cricket-rating-star" aria-hidden="true">★</span>
+                              <span className="cricket-rating-val">{product.rating}</span>
+                              <span className="cricket-rating-count">({product.reviews})</span>
                             </div>
                           )}
 
-                          {product.price !== undefined && (
-                            <div className="cricket-card-price">
-                              ₹{product.price.toLocaleString('en-IN')}
-                            </div>
+                          {product.price && (
+                            <div className="cricket-card-price">{product.price}</div>
                           )}
 
                           <div className="cricket-card-footer">
@@ -207,8 +212,8 @@ function CricketCollection() {
                               aria-pressed={isInCart}
                             >
                               <svg
-                                width="15"
-                                height="15"
+                                width="16"
+                                height="16"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
