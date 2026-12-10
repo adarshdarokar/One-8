@@ -1555,7 +1555,7 @@ body.mobile-menu-open {
 
 .cricket-card-title {
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: clamp(13px, 1vw, 14px);
   font-weight: 600;
   line-height: 1.3;
   color: #1a1a1a;
@@ -1567,7 +1567,7 @@ body.mobile-menu-open {
   align-items: center;
   gap: 4px;
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: clamp(11px, 0.85vw, 11.5px);
   color: #1a1a1a;
   margin-bottom: 10px;
 }
@@ -1588,7 +1588,7 @@ body.mobile-menu-open {
 
 .cricket-card-price {
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: clamp(14.5px, 1.15vw, 16px);
   font-weight: 700;
   color: #1a1a1a;
   margin-bottom: 12px;
@@ -1662,52 +1662,154 @@ body.mobile-menu-open {
   background-color: #0a0a0a;
 }
 
-/* Tablet */
-@media (max-width: 1024px) {
-  .cricket-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+/* Laptop (1024px - 1439px) */
+@media (max-width: 1439px) and (min-width: 1024px) {
+  .cricket-inner {
+    max-width: 95vw;
   }
 
-  .cricket-description {
-    max-width: 240px;
-    font-size: 12px;
+  .cricket-grid {
+    gap: clamp(10px, 1.15vw, 16px);
+  }
+
+  .cricket-card-body {
+    padding: 6px 12px 14px;
+  }
+
+  .cricket-card-badge {
+    top: 10px;
+    left: 10px;
+    font-size: 9.5px;
+    padding: 4px 10px;
+  }
+
+  .cricket-wishlist-btn {
+    top: 10px;
+    right: 10px;
+  }
+
+  .cricket-swatch {
+    width: 15px;
+    height: 15px;
   }
 }
 
-/* Mobile: Horizontal swipe carousel with partial next-card preview */
-@media (max-width: 768px) {
+/* Tablet (768px - 1023px): 3 cards per view with smooth horizontal scroll */
+@media (max-width: 1023px) {
   .cricket-section {
-    padding: 40px 16px 48px;
+    padding: clamp(40px, 5vw, 60px) clamp(16px, 3vw, 32px) clamp(48px, 6vw, 68px);
   }
 
-  .cricket-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
-  .cricket-header-right {
-    width: 100%;
-    justify-content: space-between;
+  .cricket-inner {
+    max-width: 100%;
   }
 
   .cricket-description {
-    text-align: left;
     max-width: 240px;
-    font-size: 12px;
+    font-size: 12.5px;
   }
 
   .cricket-grid {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+    gap: 16px;
     padding-bottom: 4px;
   }
 
   .cricket-card {
-    flex: 0 0 68%;
+    flex: 0 0 calc((100% - 32px) / 3);
     scroll-snap-align: start;
+  }
+}
+
+/* Mobile (320px - 767px): 1 full card + partial preview of next card */
+@media (max-width: 767px) {
+  .cricket-section {
+    padding: 36px 16px 44px;
+  }
+
+  .cricket-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .cricket-heading {
+    margin-bottom: 14px;
+  }
+
+  .cricket-tab {
+    padding: 8px 22px;
+    font-size: 12.5px;
+  }
+
+  .cricket-header-right {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cricket-description {
+    text-align: left;
+    max-width: min(65vw, 240px);
+    font-size: 12px;
+  }
+
+  .cricket-arrow-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .cricket-grid {
+    gap: 12px;
+  }
+
+  .cricket-card {
+    flex: 0 0 74%;
+    scroll-snap-align: start;
+  }
+
+  .cricket-wishlist-btn {
+    width: 34px;
+    height: 34px;
+    top: 10px;
+    right: 10px;
+  }
+
+  .cricket-cart-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .cricket-card-body {
+    padding: 6px 14px 14px;
+  }
+}
+
+/* Compact Mobile (<= 380px) */
+@media (max-width: 380px) {
+  .cricket-section {
+    padding: 32px 12px 40px;
+  }
+
+  .cricket-card {
+    flex: 0 0 78%;
+  }
+
+  .cricket-description {
+    max-width: 195px;
+    font-size: 11.5px;
+  }
+
+  .cricket-arrow-btn {
+    width: 34px;
+    height: 34px;
   }
 }
 
