@@ -2036,7 +2036,7 @@ body.mobile-menu-open {
   }
 
   .mega-menu-container {
-    height: 520px;
+    height: min(520px, 90dvh);
   }
 
   .mega-menu-sidebar {
