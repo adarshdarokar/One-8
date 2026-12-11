@@ -183,3 +183,99 @@ export const CRICKET_SLIDES = [
     ],
   },
 ];
+
+export const WOMEN_CRICKET_SLIDES = [
+  {
+    id: 'clothing',
+    title: "Women's Clothing",
+    products: [
+      {
+        id: 'women-arc-t-shirt-cloud-dancer',
+        category: "WOMEN'S LIFESTYLE",
+        name: 'Arc T-Shirt',
+        rating: '4.83',
+        reviews: '6 reviews',
+        price: '₹ 1,999',
+        color: 'Cloud Dancer',
+        soldOut: true,
+        description:
+          'A premium oversized tee, engineered for recovery, travel, and everyday wear.',
+        image: '/assets/cricket-collection/women/clothes/Arc T-Shirt.webp',
+        alt: 'Arc T-Shirt in Cloud Dancer',
+        swatches: [
+          { color: '#f3efe6', label: 'Cloud Dancer' },
+          { color: '#1a1a1a', label: 'Black' },
+        ],
+      },
+      {
+        id: 'women-essentials-ribbed-tee-black-beauty',
+        category: "WOMEN'S ACTIVE LIFESTYLE",
+        name: 'Essentials Ribbed Tee',
+        price: '₹ 1,999',
+        color: 'Black Beauty',
+        description:
+          'A compression-fit tee with a wicking finish designed for travel, outings and everyday elevated wear.',
+        image: '/assets/cricket-collection/women/clothes/Essentials Ribbed Tee.avif',
+        alt: 'Essentials Ribbed Tee in Black Beauty',
+        swatches: [
+          { color: '#1a1a1a', label: 'Black Beauty' },
+          { color: '#354463', label: 'Medieval Blue' },
+          { color: '#f3efe6', label: 'Cloud Dancer' },
+          { color: '#9e6b72', label: 'Dusty Rose' },
+          { color: '#5e6b58', label: 'Olive' },
+        ],
+      },
+      {
+        id: 'women-essentials-ribbed-tee-medieval-blue',
+        category: "WOMEN'S ACTIVE LIFESTYLE",
+        name: 'Essentials Ribbed Tee',
+        price: '₹ 1,999',
+        color: 'Medieval Blue',
+        description:
+          'A compression-fit tee with a wicking finish designed for travel, outings and everyday elevated wear.',
+        image: '/assets/cricket-collection/women/clothes/Essentials Ribbed bt.avif',
+        alt: 'Essentials Ribbed Tee in Medieval Blue',
+        swatches: [
+          { color: '#354463', label: 'Medieval Blue' },
+          { color: '#1a1a1a', label: 'Black Beauty' },
+          { color: '#f3efe6', label: 'Cloud Dancer' },
+          { color: '#9e6b72', label: 'Dusty Rose' },
+          { color: '#5e6b58', label: 'Olive' },
+        ],
+      },
+      {
+        id: 'women-sonic-boom-reflective-t-shirt',
+        category: "WOMEN'S ACTIVE LIFESTYLE",
+        name: 'Sonic Boom Reflective T-Shirt',
+        rating: '5.0',
+        reviews: '2 reviews',
+        price: '₹ 2,299',
+        color: 'Blue Radiance',
+        description:
+          'A premium oversized tee, finished with a reflective back graphic that comes alive after dark.',
+        image: '/assets/cricket-collection/women/clothes/ocean-t.avif',
+        alt: 'Sonic Boom Reflective T-Shirt in Blue Radiance',
+        swatches: [
+          { color: '#1a1a1a', label: 'Black' },
+          { color: '#3b6ea5', label: 'Blue Radiance' },
+        ],
+      },
+      {
+        id: 'women-swift-tank-top-black',
+        category: "WOMEN'S PERFORMANCE",
+        name: 'Swift Tank Top',
+        price: '₹ 1,799',
+        color: 'Black',
+        description:
+          'A regular-fit tank top with a wicking finish, designed to keep you comfortable while you train, run, and move your way.',
+        image: '/assets/cricket-collection/women/clothes/Swift Tank Top.avif',
+        alt: 'Swift Tank Top in Black',
+        swatches: [
+          { color: '#1a1a1a', label: 'Black' },
+          { color: '#9e2a2b', label: 'Red' },
+          { color: '#f5f5f5', label: 'White' },
+        ],
+      },
+    ],
+  },
+];

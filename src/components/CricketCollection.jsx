@@ -1,29 +1,43 @@
 import React, { memo, useCallback, useRef, useState } from 'react';
-import { CRICKET_SLIDES } from '../data/cricketCollectionData.js';
+import { CRICKET_SLIDES, WOMEN_CRICKET_SLIDES } from '../data/cricketCollectionData.js';
 
 /**
  * CricketCollection Component for ONE8.
- * Renders the two-slide MEN Cricket Collection showcase (Slide 1: Shoes, Slide 2: Clothing)
+ * Renders the Men's Cricket Collection (Slides: Shoes, Clothing) and Women's Clothing tab
  * immediately after THE ONE8 COLLECTION section.
- * WOMEN tab remains visible but disabled until women's assets are ready.
  */
 function CricketCollection() {
-  const [activeTab] = useState('men');
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeTab, setActiveTab] = useState('men');
+  const [slideByTab, setSlideByTab] = useState({ men: 0, women: 0 });
   const [wishlist, setWishlist] = useState({});
   const [cartAdded, setCartAdded] = useState({});
+  const [notified, setNotified] = useState({});
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
-  const totalSlides = CRICKET_SLIDES.length;
+  const slides = activeTab === 'men' ? CRICKET_SLIDES : WOMEN_CRICKET_SLIDES;
+  const totalSlides = slides.length;
+  const currentSlide = slideByTab[activeTab] ?? 0;
+
+  const setCurrentSlide = useCallback(
+    (indexOrUpdater) => {
+      setSlideByTab((prev) => {
+        const cur = prev[activeTab] ?? 0;
+        const nextVal =
+          typeof indexOrUpdater === 'function' ? indexOrUpdater(cur) : indexOrUpdater;
+        return { ...prev, [activeTab]: nextVal };
+      });
+    },
+    [activeTab]
+  );
 
   const goToPrev = useCallback(() => {
     setCurrentSlide((prev) => Math.max(0, prev - 1));
-  }, []);
+  }, [setCurrentSlide]);
 
   const goToNext = useCallback(() => {
     setCurrentSlide((prev) => Math.min(totalSlides - 1, prev + 1));
-  }, [totalSlides]);
+  }, [setCurrentSlide, totalSlides]);
 
   const toggleWishlist = useCallback((id) => {
     setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -31,6 +45,10 @@ function CricketCollection() {
 
   const handleAddToCart = useCallback((id) => {
     setCartAdded((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const handleNotifyMe = useCallback((id) => {
+    setNotified((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
 
   const handleTouchStart = useCallback((e) => {
@@ -70,17 +88,16 @@ function CricketCollection() {
                 role="tab"
                 aria-selected={activeTab === 'men'}
                 className={`cricket-tab${activeTab === 'men' ? ' active' : ''}`}
+                onClick={() => setActiveTab('men')}
               >
                 Men
               </button>
               <button
                 type="button"
                 role="tab"
-                aria-selected={false}
-                aria-disabled="true"
-                disabled
-                className="cricket-tab disabled"
-                title="Coming Soon"
+                aria-selected={activeTab === 'women'}
+                className={`cricket-tab${activeTab === 'women' ? ' active' : ''}`}
+                onClick={() => setActiveTab('women')}
               >
                 Women
               </button>
@@ -118,7 +135,7 @@ function CricketCollection() {
           </div>
         </div>
 
-        {/* Two-Slide Horizontal Carousel */}
+        {/* Horizontal Carousel */}
         <div
           className="cricket-carousel-viewport"
           onTouchStart={handleTouchStart}
@@ -126,18 +143,23 @@ function CricketCollection() {
         >
           <div
             className="cricket-carousel-track"
-            style={{ transform: `translate3d(-${currentSlide * 50}%, 0, 0)` }}
+            style={{
+              width: `${totalSlides * 100}%`,
+              transform: `translate3d(-${(currentSlide * 100) / totalSlides}%, 0, 0)`,
+            }}
           >
-            {CRICKET_SLIDES.map((slide, slideIdx) => (
+            {slides.map((slide, slideIdx) => (
               <div
-                key={slide.id}
+                key={`${activeTab}-${slide.id}`}
                 className="cricket-slide"
+                style={{ width: `${100 / totalSlides}%` }}
                 aria-hidden={currentSlide !== slideIdx}
               >
                 <div className="cricket-grid">
                   {slide.products.map((product) => {
                     const isWishlisted = Boolean(wishlist[product.id]);
                     const isInCart = Boolean(cartAdded[product.id]);
+                    const isNotified = Boolean(notified[product.id]);
 
                     return (
                       <article key={product.id} className={`cricket-card cricket-card--${slide.id}`}>
@@ -204,28 +226,40 @@ function CricketCollection() {
                               ))}
                             </div>
 
-                            <button
-                              type="button"
-                              className={`cricket-cart-btn${isInCart ? ' active' : ''}`}
-                              onClick={() => handleAddToCart(product.id)}
-                              aria-label={`Add ${product.name} to cart`}
-                              aria-pressed={isInCart}
-                            >
-                              <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.7"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
+                            {product.soldOut ? (
+                              <button
+                                type="button"
+                                className={`cricket-notify-btn${isNotified ? ' active' : ''}`}
+                                onClick={() => handleNotifyMe(product.id)}
+                                aria-label={`Notify me when ${product.name} is back in stock`}
+                                aria-pressed={isNotified}
                               >
-                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                                <line x1="3" y1="6" x2="21" y2="6" />
-                                <path d="M16 10a4 4 0 0 1-8 0" />
-                              </svg>
-                            </button>
+                                {isNotified ? 'Notified' : 'Notify Me'}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className={`cricket-cart-btn${isInCart ? ' active' : ''}`}
+                                onClick={() => handleAddToCart(product.id)}
+                                aria-label={`Add ${product.name} to cart`}
+                                aria-pressed={isInCart}
+                              >
+                                <svg
+                                  width="16"
+                                  height="16"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.7"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                >
+                                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                                  <line x1="3" y1="6" x2="21" y2="6" />
+                                  <path d="M16 10a4 4 0 0 1-8 0" />
+                                </svg>
+                              </button>
+                            )}
                           </div>
                         </div>
                       </article>
@@ -237,11 +271,11 @@ function CricketCollection() {
           </div>
         </div>
 
-        {/* Two Pagination Indicators */}
+        {/* Pagination Indicators */}
         <div className="cricket-pagination" role="tablist" aria-label="Cricket Collection Slides">
-          {CRICKET_SLIDES.map((slide, idx) => (
+          {slides.map((slide, idx) => (
             <button
-              key={slide.id}
+              key={`${activeTab}-dot-${slide.id}`}
               type="button"
               role="tab"
               aria-selected={currentSlide === idx}
