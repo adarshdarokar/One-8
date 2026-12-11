@@ -1835,6 +1835,272 @@ body.mobile-menu-open {
   }
 }
 
+/* ==========================================================================
+   ELEVATE YOUR EVERYDAY SECTION (SHOP BY CATEGORY BENTO)
+   ========================================================================== */
+
+.elevate-section {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  background-color: #faf7f5;
+  padding: clamp(44px, 5vw, 76px) clamp(20px, 3vw, 48px) clamp(56px, 6.5vw, 96px);
+  z-index: 10;
+}
+
+.elevate-inner {
+  width: 100%;
+  max-width: min(85vw, 1332px);
+  margin: 0 auto;
+}
+
+.elevate-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: clamp(22px, 2.5vw, 32px);
+}
+
+.elevate-header-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.elevate-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.elevate-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #555555;
+}
+
+.elevate-eyebrow-line {
+  width: 56px;
+  height: 1px;
+  background-color: #999999;
+  display: inline-block;
+}
+
+.elevate-heading {
+  font-family: var(--font-luxury);
+  font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: #1a1a1a;
+}
+
+.elevate-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.elevate-arrow-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid #d9d5d2;
+  color: #1a1a1a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.elevate-arrow-btn:hover {
+  background-color: #1a1a1a;
+  color: #ffffff;
+  border-color: #1a1a1a;
+}
+
+/* Bento Layout */
+.elevate-bento-grid {
+  display: grid;
+  grid-template-columns: 0.86fr 1.14fr;
+  gap: clamp(12px, 1.1vw, 16px);
+  width: 100%;
+  height: clamp(468px, 39.6vw, 576px);
+}
+
+.elevate-right-col {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(12px, 1.1vw, 16px);
+  min-width: 0;
+  height: 100%;
+}
+
+.elevate-bottom-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.1vw, 16px);
+  min-height: 0;
+}
+
+.elevate-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #e6dfd8;
+  text-decoration: none;
+  contain: layout style paint;
+}
+
+.elevate-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.elevate-card:hover .elevate-card-img,
+.elevate-card:focus-visible .elevate-card-img {
+  transform: scale(1.045);
+}
+
+.elevate-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+      rgba(15, 12, 10, 0.62) 0%,
+      rgba(15, 12, 10, 0.16) 45%,
+      rgba(15, 12, 10, 0) 100%);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.elevate-card-content {
+  position: absolute;
+  left: clamp(20px, 2.2vw, 32px);
+  right: clamp(20px, 2.2vw, 32px);
+  bottom: clamp(20px, 2.2vw, 32px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.elevate-card-line {
+  width: 24px;
+  height: 1.5px;
+  background-color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.elevate-card-title {
+  font-family: var(--font-luxury);
+  font-size: clamp(1.3rem, 1.9vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+  margin: 0;
+}
+
+.elevate-shop-cta {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elevate-card:hover .elevate-shop-cta,
+.elevate-card:focus-visible .elevate-shop-cta {
+  opacity: 1;
+  max-height: 28px;
+  margin-top: 10px;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+  .elevate-bento-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .elevate-right-col {
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+
+  .elevate-card--footwear {
+    aspect-ratio: 16 / 10;
+  }
+
+  .elevate-card--clothing {
+    aspect-ratio: 16 / 9;
+  }
+
+  .elevate-card--caps,
+  .elevate-card--active {
+    aspect-ratio: 4 / 4.2;
+  }
+}
+
+/* Mobile (<= 767px) */
+@media (max-width: 767px) {
+  .elevate-section {
+    padding: 36px 16px 48px;
+  }
+
+  .elevate-bottom-row {
+    grid-template-columns: 1fr;
+  }
+
+  .elevate-card--footwear {
+    aspect-ratio: 4 / 4.4;
+  }
+
+  .elevate-card--clothing,
+  .elevate-card--caps,
+  .elevate-card--active {
+    aspect-ratio: 4 / 3.8;
+  }
+
+  .elevate-arrow-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
 @media (max-width: 1024px) {
   .wardrobe-nav-btn {
     width: 38px;
