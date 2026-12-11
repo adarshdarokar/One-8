@@ -278,4 +278,92 @@ export const WOMEN_CRICKET_SLIDES = [
       },
     ],
   },
+  {
+    id: 'shoes',
+    title: "Women's Shoes",
+    products: [
+      {
+        id: 'women-seam-pavilion-rose-gold',
+        category: "WOMEN'S CRICKET",
+        name: 'Seam Pavilion',
+        price: '₹ 6,999',
+        color: 'Rose Gold',
+        description:
+          'Fine textured upper with a sleek, laceless silhouette.',
+        image: '/assets/cricket-collection/women/shoes/Seam Pavilion.webp',
+        alt: 'Seam Pavilion in Rose Gold',
+        swatches: [
+          { color: '#b7928d', label: 'Rose Gold' },
+          { color: '#c8cacd', label: 'Silver' },
+        ],
+      },
+      {
+        id: 'women-boom-rush-black-white',
+        category: "WOMEN'S CRICKET",
+        name: 'Boom Rush',
+        rating: '4.5',
+        reviews: '2 reviews',
+        price: '₹ 9,999',
+        color: 'Classic Black - Classic White',
+        description:
+          'Multi-activity trainer for running and workouts.',
+        image: '/assets/cricket-collection/women/shoes/Seam XVIII X.avif',
+        alt: 'Boom Rush in Classic Black and Classic White',
+        swatches: [
+          { color: '#1a1a1a', label: 'Classic Black' },
+          { color: '#f5f5f5', label: 'Classic White' },
+        ],
+      },
+      {
+        id: 'women-quiet-edge-silver',
+        category: "WOMEN'S CRICKET",
+        name: 'Quiet Edge',
+        price: '₹ 5,499',
+        color: 'Silver',
+        description:
+          'Metallic synthetic upper with clean panelled lines and colour-matched details.',
+        image: '/assets/cricket-collection/women/shoes/Seam Pavilion silver.webp',
+        alt: 'Quiet Edge in Silver',
+        swatches: [
+          { color: '#c8cacd', label: 'Silver' },
+          { color: '#f5f5f5', label: 'White' },
+        ],
+      },
+      {
+        id: 'women-seam-classic-club-navy',
+        category: "WOMEN'S CRICKET",
+        name: 'Seam Classic',
+        rating: '5.0',
+        reviews: '1 review',
+        price: '₹ 4,999',
+        color: 'Club Navy & White',
+        description:
+          'A timeless classic inspired by cricket, designed with Virat.',
+        image: '/assets/cricket-collection/women/shoes/Seam Classic.avif',
+        alt: 'Seam Classic in Club Navy and White',
+        swatches: [
+          { color: '#1e2d4d', label: 'Club Navy' },
+          { color: '#f5f5f5', label: 'White' },
+        ],
+      },
+      {
+        id: 'women-seam-xviii-og-test-red',
+        category: "WOMEN'S CRICKET",
+        name: 'Seam XVIII OG',
+        rating: '4.88',
+        reviews: '8 reviews',
+        price: '₹ 6,999',
+        color: 'Test Red - Pitch Brown',
+        description:
+          'First-ever cricket-inspired lifestyle sneaker, co-created with Virat Kohli.',
+        image: '/assets/cricket-collection/women/shoes/Seam XVIII OG.webp',
+        alt: 'Seam XVIII OG in Test Red and Pitch Brown',
+        swatches: [
+          { color: '#8b1e24', label: 'Test Red' },
+          { color: '#b37447', label: 'Pitch Brown' },
+          { color: '#f5f5f5', label: 'White' },
+        ],
+      },
+    ],
+  },
 ];
