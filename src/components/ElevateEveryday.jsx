@@ -6,28 +6,32 @@ const CATEGORIES = [
     title: 'Footwear',
     src: '/assets/elevate-day/footer.png',
     alt: 'ONE8 Footwear Collection',
-    objectPosition: 'center center',
+    objectFit: 'cover',
+    objectPosition: 'center 82%',
   },
   {
     id: 'clothing',
     title: 'Clothing',
     src: '/assets/elevate-day/clothing.png',
     alt: 'ONE8 Clothing Collection',
-    objectPosition: 'center 20%',
+    objectFit: 'contain',
+    objectPosition: 'center top',
   },
   {
     id: 'caps',
     title: 'Caps',
     src: '/assets/elevate-day/caps.png',
     alt: 'ONE8 Caps Collection',
-    objectPosition: 'center 15%',
+    objectFit: 'cover',
+    objectPosition: 'center 6%',
   },
   {
     id: 'active-lifestyle',
     title: 'Active Lifestyle',
     src: '/assets/elevate-day/active-lifestyle.png',
     alt: 'ONE8 Active Lifestyle Collection',
-    objectPosition: 'center 15%',
+    objectFit: 'cover',
+    objectPosition: 'center 14%',
   },
 ];
 
@@ -53,8 +57,11 @@ function ElevateEveryday() {
         src={item.src}
         alt={item.alt}
         className="elevate-card-img"
-        style={{ objectPosition: item.objectPosition }}
-        loading="lazy"
+        style={{
+          objectFit: item.objectFit,
+          objectPosition: item.objectPosition,
+        }}
+        loading="eager"
         decoding="async"
         draggable={false}
       />
