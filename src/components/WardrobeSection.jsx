@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { gsap } from 'gsap';
+import { useScrollReveal } from '../utils/scrollReveal.js';
 
 /**
  * Models data for the central wardrobe showcase.
@@ -53,17 +54,29 @@ function WardrobeSection() {
   const isAnimating = useRef(false);
   const modelRefs = useRef([]);
   const sectionRef = useRef(null);
+  const flowRef = useRef(null);
   const wheelLock = useRef(null);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
-  // Initialize GSAP centering on all model elements so xPercent: -50 never drifts
+  useScrollReveal(flowRef, ['.vk-banner-image', '.wardrobe-slider-wrap'], {
+    y: 18,
+    duration: 0.7,
+    stagger: 0.1,
+    start: 'top 90%',
+  });
+
+  // Initialize GSAP centering on all model elements with context cleanup
   useEffect(() => {
-    modelRefs.current.forEach((el) => {
-      if (el) {
-        gsap.set(el, { xPercent: -50, x: 0 });
-      }
-    });
+    const ctx = gsap.context(() => {
+      modelRefs.current.forEach((el) => {
+        if (el) {
+          gsap.set(el, { xPercent: -50, x: 0 });
+        }
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
   }, []);
 
   /**
@@ -206,7 +219,7 @@ function WardrobeSection() {
   };
 
   return (
-    <div className="wardrobe-flow-wrapper">
+    <div className="wardrobe-flow-wrapper" ref={flowRef}>
       {/* Balanced pure white gap below Hero */}
       <div className="section-white-gap" aria-hidden="true" />
 

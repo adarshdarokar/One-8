@@ -1,4 +1,5 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useRef, useState } from 'react';
+import { useScrollReveal } from '../utils/scrollReveal.js';
 
 const CATEGORIES = [
   {
@@ -42,6 +43,14 @@ const CATEGORIES = [
  */
 function ElevateEveryday() {
   const [selectedId, setSelectedId] = useState(null);
+  const sectionRef = useRef(null);
+
+  useScrollReveal(sectionRef, ['.elevate-header', '.elevate-card'], {
+    y: 22,
+    duration: 0.7,
+    stagger: 0.08,
+    start: 'top 86%',
+  });
 
   const renderCard = (item, extraClass = '') => (
     <a
@@ -77,7 +86,11 @@ function ElevateEveryday() {
   );
 
   return (
-    <section className="elevate-section" aria-labelledby="elevate-heading">
+    <section
+      ref={sectionRef}
+      className="elevate-section"
+      aria-labelledby="elevate-heading"
+    >
       <div className="elevate-inner">
         <div className="elevate-header">
           <div className="elevate-header-left">

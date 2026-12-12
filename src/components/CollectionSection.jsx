@@ -1,4 +1,5 @@
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useCallback, useRef, useState } from 'react';
+import { useScrollReveal } from '../utils/scrollReveal.js';
 
 const COLLECTIONS = [
   {
@@ -27,6 +28,13 @@ const COLLECTIONS = [
 function CollectionSection() {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [shopTriggered, setShopTriggered] = useState(null);
+  const sectionRef = useRef(null);
+
+  useScrollReveal(
+    sectionRef,
+    ['.collection-heading', '.collection-banner-code', '.collection-banner-stage'],
+    { y: 24, duration: 0.75, stagger: 0.08, start: 'top 86%' }
+  );
 
   const handleBannerClick = useCallback((e, id) => {
     e.preventDefault();
@@ -40,7 +48,11 @@ function CollectionSection() {
   }, []);
 
   return (
-    <section className="collection-section" aria-labelledby="collection-heading">
+    <section
+      ref={sectionRef}
+      className="collection-section"
+      aria-labelledby="collection-heading"
+    >
       <div className="collection-inner">
         <h2 id="collection-heading" className="collection-heading">
           THE ONE8 COLLECTION

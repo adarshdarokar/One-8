@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useRef, useState } from 'react';
 import { CRICKET_SLIDES, WOMEN_CRICKET_SLIDES } from '../data/cricketCollectionData.js';
+import { useScrollReveal } from '../utils/scrollReveal.js';
 
 /**
  * CricketCollection Component for ONE8.
@@ -12,8 +13,15 @@ function CricketCollection() {
   const [wishlist, setWishlist] = useState({});
   const [cartAdded, setCartAdded] = useState({});
   const [notified, setNotified] = useState({});
+  const sectionRef = useRef(null);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
+
+  useScrollReveal(
+    sectionRef,
+    ['.cricket-header', '.cricket-slide:first-child .cricket-card'],
+    { y: 22, duration: 0.68, stagger: 0.06, start: 'top 86%' }
+  );
 
   const slides = activeTab === 'men' ? CRICKET_SLIDES : WOMEN_CRICKET_SLIDES;
   const totalSlides = slides.length;
@@ -69,7 +77,11 @@ function CricketCollection() {
   );
 
   return (
-    <section className="cricket-section" aria-labelledby="cricket-heading">
+    <section
+      ref={sectionRef}
+      className="cricket-section"
+      aria-labelledby="cricket-heading"
+    >
       <div className="cricket-inner">
         {/* Section Header */}
         <div className="cricket-header">
@@ -137,7 +149,8 @@ function CricketCollection() {
 
         {/* Horizontal Carousel */}
         <div
-          className="cricket-carousel-viewport"
+          key={activeTab}
+          className="cricket-carousel-viewport cricket-tab-panel"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >

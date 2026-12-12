@@ -23,6 +23,8 @@
   --transition-slow: 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-medium: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-fast: 0.3s ease;
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
@@ -1424,6 +1426,21 @@ body.mobile-menu-open {
   touch-action: pan-y;
 }
 
+.cricket-tab-panel {
+  animation: cricketTabFadeIn 0.42s var(--ease-premium) both;
+}
+
+@keyframes cricketTabFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .cricket-carousel-track {
   display: flex;
   width: 200%;
@@ -1502,16 +1519,16 @@ body.mobile-menu-open {
   transform: scale(1.22);
 }
 
-.cricket-card--shoes:hover .cricket-card-img {
-  transform: scale(1.27);
-}
-
 .cricket-card--clothing .cricket-card-media {
   padding: 20px 10px 4px;
 }
 
 .cricket-card:hover .cricket-card-img {
   transform: scale(1.04);
+}
+
+.cricket-card.cricket-card--shoes:hover .cricket-card-img {
+  transform: scale(1.27);
 }
 
 .cricket-wishlist-btn {
@@ -1925,6 +1942,12 @@ body.mobile-menu-open {
   background-color: #1a1a1a;
   color: #ffffff;
   border-color: #1a1a1a;
+}
+
+.elevate-arrow-btn:active,
+.cricket-arrow-btn:not(:disabled):active,
+.cricket-tab:active {
+  transform: scale(0.95);
 }
 
 /* Bento Layout */
