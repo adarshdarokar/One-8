@@ -67,17 +67,17 @@ class LoaderParticle {
   constructor(tx, ty, r, g, b, baseAlpha) {
     this.tx = tx;
     this.ty = ty;
-    this.r = r;
-    this.g = g;
-    this.b = b;
-    this.baseAlpha = baseAlpha / 255;
+    this.r = Math.min(255, Math.round(r * 1.08 + 12));
+    this.g = Math.min(255, Math.round(g * 1.08 + 12));
+    this.b = Math.min(255, Math.round(b * 1.08 + 12));
+    this.baseAlpha = Math.min(1, (baseAlpha / 255) * 1.18);
     
     // Scattered starting position across the viewport
     this.startX = Math.random() * window.innerWidth;
     this.startY = Math.random() * window.innerHeight;
     
-    // Ultra tiny dust-sized particles (0.6px to 1.6px) for an elegant premium feel
-    this.size = Math.random() * 1.0 + 0.6;
+    // Crisp, distinct dust-sized particles (1.0px to 1.7px)
+    this.size = Math.random() * 0.7 + 1.0;
     
     // Delay arrival factor to create organic, flow-like assembly rather than instant snapping
     this.delay = Math.random() * 0.45;
@@ -209,7 +209,7 @@ function sampleLogo(img, sampleWidth, sampleHeight) {
   const data = imgData.data;
   
   const tempPoints = [];
-  const step = 3; // Step interval for sampling density (higher = fewer particles, lower = dense)
+  const step = 2; // Higher-resolution sampling density for sharper particle letterforms
   
   for (let y = 0; y < sampleHeight; y += step) {
     for (let x = 0; x < sampleWidth; x += step) {
@@ -280,21 +280,26 @@ function Loader({ onStartTransition, onLoaded }) {
      * Recalculates canvas size and particle positions relative to viewport size.
      */
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      canvas.width = Math.floor(vw * dpr);
+      canvas.height = Math.floor(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       
-      logoWidth = Math.min(window.innerWidth * 0.7, 400);
+      // Enlarged by 20% while keeping centered position
+      logoWidth = Math.min(vw * 0.84, 480);
       logoHeight = logoWidth / 2.668;
-      logoX = (window.innerWidth - logoWidth) / 2;
-      logoY = (window.innerHeight - logoHeight) / 2;
+      logoX = (vw - logoWidth) / 2;
+      logoY = (vh - logoHeight) / 2;
       
       centerX = logoX + logoWidth / 2;
       centerY = logoY + logoHeight / 2;
       
       // Update coordinates for each particle mapping to the centered logo
       particles.forEach(p => {
-        p.tx = logoX + (p.sourceX / 320) * logoWidth;
-        p.ty = logoY + (p.sourceY / 120) * logoHeight;
+        p.tx = logoX + (p.sourceX / 384) * logoWidth;
+        p.ty = logoY + (p.sourceY / 144) * logoHeight;
       });
       
       if (percentRef.current) {
@@ -495,15 +500,17 @@ function Loader({ onStartTransition, onLoaded }) {
         triggerDissolve();
       }
 
-      // Clear canvas with dissolving background opacity transition
+      // Clear canvas with dissolving background opacity transition (logical viewport coords under DPR transform)
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
       if (dissolve > 0) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, vw, vh);
         const bgAlpha = Math.max(0, 1 - dissolve);
         ctx.fillStyle = `rgba(0, 0, 0, ${bgAlpha})`;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, vw, vh);
       } else {
         ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, vw, vh);
       }
       
       // Update particles and group them by color to minimize GPU state/fillStyle switches
@@ -547,7 +554,7 @@ function Loader({ onStartTransition, onLoaded }) {
     // Set source for logo pixel extraction
     logoImg.src = '/assets/logo/one18.png';
     logoImg.onload = () => {
-      const points = sampleLogo(logoImg, 320, 120);
+      const points = sampleLogo(logoImg, 384, 144);
       particles = points.map(pt => {
         const p = new LoaderParticle(pt.x, pt.y, pt.r, pt.g, pt.b, pt.alpha);
         p.sourceX = pt.x;
