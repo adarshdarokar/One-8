@@ -7,6 +7,7 @@ const WardrobeSection = lazy(() => import('./components/WardrobeSection.jsx'));
 const CollectionSection = lazy(() => import('./components/CollectionSection.jsx'));
 const CricketCollection = lazy(() => import('./components/CricketCollection.jsx'));
 const ElevateEveryday = lazy(() => import('./components/ElevateEveryday.jsx'));
+const CricketCampaign = lazy(() => import('./components/CricketCampaign.jsx'));
 const BackgroundWatermark = lazy(() => import('./components/BackgroundWatermark.jsx'));
 
 function App() {
@@ -36,6 +37,7 @@ onLoaded={handleLoaded}
       <CollectionSection />
       <CricketCollection />
       <ElevateEveryday />
+      <CricketCampaign />
       <BackgroundWatermark />
     </main>
   </Suspense>
