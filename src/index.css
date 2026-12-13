@@ -1515,8 +1515,20 @@ body.mobile-menu-open {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.cricket-card--shoes .cricket-card-media {
+  aspect-ratio: 1 / 1.04;
+  padding: 16px 4px 4px;
+}
+
 .cricket-card--shoes .cricket-card-img {
-  transform: scale(1.22);
+  transform: scale(1.12);
+  mix-blend-mode: multiply;
+  image-rendering: -webkit-optimize-contrast;
+  filter: contrast(1.03);
+}
+
+.cricket-card--shoes .cricket-card-body {
+  padding: 8px 18px 18px;
 }
 
 .cricket-card--clothing .cricket-card-media {
@@ -1528,7 +1540,7 @@ body.mobile-menu-open {
 }
 
 .cricket-card.cricket-card--shoes:hover .cricket-card-img {
-  transform: scale(1.27);
+  transform: scale(1.17);
 }
 
 .cricket-wishlist-btn {
@@ -1812,6 +1824,10 @@ body.mobile-menu-open {
   .cricket-card {
     flex: 0 0 74%;
     scroll-snap-align: start;
+  }
+
+  .cricket-card--shoes {
+    flex: 0 0 80%;
   }
 
   .cricket-wishlist-btn {
