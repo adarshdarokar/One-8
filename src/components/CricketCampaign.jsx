@@ -12,8 +12,8 @@ function CricketCampaign() {
 
   useScrollReveal(
     sectionRef,
-    ['.campaign-title', '.campaign-explore-btn'],
-    { y: 20, duration: 0.75, stagger: 0.1, start: 'top 86%' }
+    ['.campaign-explore-btn'],
+    { y: 18, duration: 0.75, stagger: 0.08, start: 'top 86%' }
   );
 
   const handleExploreClick = useCallback(() => {
@@ -30,7 +30,7 @@ function CricketCampaign() {
     <section
       ref={sectionRef}
       className="campaign-section"
-      aria-labelledby="campaign-heading"
+      aria-label="AN ODE TO CRICKET Campaign"
     >
       <div className="campaign-media-wrap">
         <img
@@ -45,10 +45,6 @@ function CricketCampaign() {
         <div className="campaign-scrim" aria-hidden="true" />
 
         <div className="campaign-overlay">
-          <h2 id="campaign-heading" className="campaign-title">
-            AN ODE TO CRICKET
-          </h2>
-
           <button
             type="button"
             className="campaign-explore-btn"
@@ -57,8 +53,8 @@ function CricketCampaign() {
             <span>EXPLORE COLLECTION</span>
             <svg
               className="campaign-explore-arrow"
-              width="14"
-              height="14"
+              width="13"
+              height="13"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
