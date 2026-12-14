@@ -8,6 +8,7 @@ const CollectionSection = lazy(() => import('./components/CollectionSection.jsx'
 const CricketCollection = lazy(() => import('./components/CricketCollection.jsx'));
 const ElevateEveryday = lazy(() => import('./components/ElevateEveryday.jsx'));
 const CricketCampaign = lazy(() => import('./components/CricketCampaign.jsx'));
+const Footer = lazy(() => import('./components/Footer.jsx'));
 const BackgroundWatermark = lazy(() => import('./components/BackgroundWatermark.jsx'));
 
 function App() {
@@ -38,6 +39,7 @@ onLoaded={handleLoaded}
       <CricketCollection />
       <ElevateEveryday />
       <CricketCampaign />
+      <Footer />
       <BackgroundWatermark />
     </main>
   </Suspense>
