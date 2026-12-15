@@ -287,8 +287,8 @@ function Loader({ onStartTransition, onLoaded }) {
       canvas.height = Math.floor(vh * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       
-      // Enlarged by 20% while keeping centered position
-      logoWidth = Math.min(vw * 0.84, 480);
+      // Enlarged by 30% from previous 480px cap while keeping centered position
+      logoWidth = Math.min(vw * 0.92, 624);
       logoHeight = logoWidth / 2.668;
       logoX = (vw - logoWidth) / 2;
       logoY = (vh - logoHeight) / 2;
