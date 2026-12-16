@@ -76,16 +76,13 @@ function CricketCollection() {
     [goToNext, goToPrev]
   );
 
-  const isMenActive = activeTab === 'men';
-
   return (
     <section
       ref={sectionRef}
-      className={`cricket-section${isMenActive ? ' cricket-section--men-shoes' : ''}`}
+      className="cricket-section cricket-section--men-shoes"
       aria-labelledby="cricket-heading"
     >
-      {isMenActive && (
-        <svg
+      <svg
           className="cricket-pastel-bg"
           viewBox="0 0 1440 720"
           preserveAspectRatio="none"
@@ -109,7 +106,6 @@ function CricketCollection() {
             />
           </g>
         </svg>
-      )}
       <div className="cricket-inner">
         {/* Section Header */}
         <div className="cricket-header">
@@ -146,7 +142,7 @@ function CricketCollection() {
 
           <div className="cricket-header-right">
             <div className="cricket-description-wrap">
-              {isMenActive && <span className="cricket-desc-line" aria-hidden="true" />}
+              <span className="cricket-desc-line" aria-hidden="true" />
               <p className="cricket-description">
                 Performance footwear built for comfort, control and everyday style.
               </p>
@@ -209,13 +205,9 @@ function CricketCollection() {
                       <article
                         key={product.id}
                         className={`cricket-card cricket-card--${slide.id}${
-                          activeTab === 'men' && slide.id === 'shoes'
-                            ? ' cricket-card--men-shoes'
-                            : ''
+                          slide.id === 'shoes' ? ' cricket-card--men-shoes' : ''
                         }${
-                          activeTab === 'men' && slide.id === 'clothing'
-                            ? ' cricket-card--men-clothing'
-                            : ''
+                          slide.id === 'clothing' ? ' cricket-card--men-clothing' : ''
                         }`}
                       >
                         <div className="cricket-card-media">
