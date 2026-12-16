@@ -290,8 +290,8 @@ function Loader({ onStartTransition, onLoaded }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = false;
       
-      // Enlarged by 20% from previous 624px cap while keeping centered position
-      logoWidth = Math.min(vw * 0.94, 749);
+      // Enlarged by an additional 20% from previous 749px cap while keeping centered position
+      logoWidth = Math.min(vw * 0.94, 899);
       logoHeight = logoWidth / 2.668;
       logoX = (vw - logoWidth) / 2;
       logoY = (vh - logoHeight) / 2;
