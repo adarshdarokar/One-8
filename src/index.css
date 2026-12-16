@@ -1543,6 +1543,101 @@ body.mobile-menu-open {
   transform: scale(1.17);
 }
 
+/* ==========================================================================
+   MEN FOOTWEAR SECTION REFINEMENT (MATCHING REFERENCE)
+   ========================================================================== */
+
+.cricket-section--men-shoes {
+  overflow: hidden;
+  background: linear-gradient(135deg, #fbf9f7 0%, #f7f3f0 100%);
+}
+
+.cricket-pastel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cricket-section--men-shoes .cricket-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.cricket-description-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cricket-desc-line {
+  width: 28px;
+  height: 1px;
+  background-color: #8c857e;
+  display: block;
+}
+
+.cricket-section--men-shoes .cricket-description {
+  text-align: left;
+  max-width: 265px;
+  color: #3a3735;
+}
+
+.cricket-card--men-shoes {
+  background-color: #f7f5f3;
+  border: 1px solid #eae5e1;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.cricket-card--men-shoes:hover {
+  border-color: #d6cfc9;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.055);
+}
+
+.cricket-card--men-shoes .cricket-card-media {
+  aspect-ratio: 1 / 0.92;
+  padding: 14px 6px 2px;
+}
+
+.cricket-card--men-shoes .cricket-card-img {
+  transform: scale(1.18);
+}
+
+.cricket-card.cricket-card--men-shoes:hover .cricket-card-img {
+  transform: scale(1.23);
+}
+
+.cricket-card--men-shoes .cricket-card-body {
+  padding: 8px 16px 16px;
+}
+
+.cricket-card--men-shoes .cricket-card-category {
+  color: #88827d;
+  margin-bottom: 3px;
+}
+
+.cricket-card--men-shoes .cricket-card-title {
+  margin-bottom: 5px;
+}
+
+.cricket-card--men-shoes .cricket-card-rating {
+  margin-bottom: 8px;
+}
+
+.cricket-card--men-shoes .cricket-card-price {
+  margin-bottom: 11px;
+}
+
+.cricket-card--men-shoes .cricket-swatch {
+  width: 16px;
+  height: 16px;
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
 .cricket-wishlist-btn {
   position: absolute;
   top: 14px;

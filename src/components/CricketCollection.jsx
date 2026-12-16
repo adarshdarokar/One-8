@@ -76,12 +76,33 @@ function CricketCollection() {
     [goToNext, goToPrev]
   );
 
+  const isMenShoes = activeTab === 'men' && currentSlide === 0;
+
   return (
     <section
       ref={sectionRef}
-      className="cricket-section"
+      className={`cricket-section${isMenShoes ? ' cricket-section--men-shoes' : ''}`}
       aria-labelledby="cricket-heading"
     >
+      {isMenShoes && (
+        <svg
+          className="cricket-pastel-bg"
+          viewBox="0 0 1440 720"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M420,-40 C580,180 760,260 1120,180 C1300,140 1420,80 1480,20 L1480,-40 Z"
+            fill="#f2eae4"
+            opacity="0.72"
+          />
+          <path
+            d="M860,760 C960,520 1160,380 1480,320 L1480,760 Z"
+            fill="#f4ede8"
+            opacity="0.65"
+          />
+        </svg>
+      )}
       <div className="cricket-inner">
         {/* Section Header */}
         <div className="cricket-header">
@@ -117,9 +138,12 @@ function CricketCollection() {
           </div>
 
           <div className="cricket-header-right">
-            <p className="cricket-description">
-              Performance footwear built for comfort, control and everyday style.
-            </p>
+            <div className="cricket-description-wrap">
+              {isMenShoes && <span className="cricket-desc-line" aria-hidden="true" />}
+              <p className="cricket-description">
+                Performance footwear built for comfort, control and everyday style.
+              </p>
+            </div>
             <div className="cricket-nav-controls">
               <button
                 type="button"
@@ -175,7 +199,14 @@ function CricketCollection() {
                     const isNotified = Boolean(notified[product.id]);
 
                     return (
-                      <article key={product.id} className={`cricket-card cricket-card--${slide.id}`}>
+                      <article
+                        key={product.id}
+                        className={`cricket-card cricket-card--${slide.id}${
+                          activeTab === 'men' && slide.id === 'shoes'
+                            ? ' cricket-card--men-shoes'
+                            : ''
+                        }`}
+                      >
                         <div className="cricket-card-media">
                           {product.badge && (
                             <span className="cricket-card-badge">{product.badge}</span>
