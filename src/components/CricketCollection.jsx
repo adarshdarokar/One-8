@@ -76,15 +76,15 @@ function CricketCollection() {
     [goToNext, goToPrev]
   );
 
-  const isMenShoes = activeTab === 'men' && currentSlide === 0;
+  const isMenActive = activeTab === 'men';
 
   return (
     <section
       ref={sectionRef}
-      className={`cricket-section${isMenShoes ? ' cricket-section--men-shoes' : ''}`}
+      className={`cricket-section${isMenActive ? ' cricket-section--men-shoes' : ''}`}
       aria-labelledby="cricket-heading"
     >
-      {isMenShoes && (
+      {isMenActive && (
         <svg
           className="cricket-pastel-bg"
           viewBox="0 0 1440 720"
@@ -146,7 +146,7 @@ function CricketCollection() {
 
           <div className="cricket-header-right">
             <div className="cricket-description-wrap">
-              {isMenShoes && <span className="cricket-desc-line" aria-hidden="true" />}
+              {isMenActive && <span className="cricket-desc-line" aria-hidden="true" />}
               <p className="cricket-description">
                 Performance footwear built for comfort, control and everyday style.
               </p>
@@ -211,6 +211,10 @@ function CricketCollection() {
                         className={`cricket-card cricket-card--${slide.id}${
                           activeTab === 'men' && slide.id === 'shoes'
                             ? ' cricket-card--men-shoes'
+                            : ''
+                        }${
+                          activeTab === 'men' && slide.id === 'clothing'
+                            ? ' cricket-card--men-clothing'
                             : ''
                         }`}
                       >

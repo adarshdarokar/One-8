@@ -1664,6 +1664,82 @@ body.mobile-menu-open {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 }
 
+/* ==========================================================================
+   MEN CLOTHING SLIDE REFINEMENT (MATCHING REFERENCE)
+   ========================================================================== */
+
+.cricket-card--men-clothing {
+  background: linear-gradient(180deg, #f3f0ed 0%, #f7f5f3 58%, #faf9f8 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 22px;
+  box-shadow: 0 12px 30px rgba(24, 18, 14, 0.055), 0 2px 8px rgba(24, 18, 14, 0.03);
+}
+
+.cricket-card--men-clothing:hover {
+  border-color: #ffffff;
+  box-shadow: 0 16px 36px rgba(24, 18, 14, 0.08), 0 4px 12px rgba(24, 18, 14, 0.04);
+}
+
+.cricket-card--men-clothing .cricket-card-media {
+  aspect-ratio: 1 / 1.04;
+  padding: 0;
+  background: transparent;
+}
+
+.cricket-card--men-clothing .cricket-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transform: scale(1.01);
+}
+
+.cricket-card.cricket-card--men-clothing:hover .cricket-card-img {
+  transform: scale(1.05);
+}
+
+.cricket-card--men-clothing .cricket-wishlist-btn {
+  top: 16px;
+  right: 16px;
+}
+
+.cricket-card--men-clothing .cricket-card-body {
+  padding: 12px 18px 18px;
+}
+
+.cricket-card--men-clothing .cricket-card-category {
+  color: #88827d;
+  margin-bottom: 4px;
+}
+
+.cricket-card--men-clothing .cricket-card-title {
+  font-size: clamp(13.5px, 1.05vw, 14.5px);
+  margin-bottom: 5px;
+}
+
+.cricket-card--men-clothing .cricket-card-rating {
+  margin-bottom: 9px;
+}
+
+.cricket-card--men-clothing .cricket-card-price {
+  font-size: clamp(15px, 1.2vw, 16.5px);
+  margin-bottom: 12px;
+}
+
+.cricket-card--men-clothing .cricket-swatch {
+  width: 18px;
+  height: 18px;
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
+.cricket-card--men-clothing .cricket-cart-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border-color: #e6e2de;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
 .cricket-wishlist-btn {
   position: absolute;
   top: 14px;
