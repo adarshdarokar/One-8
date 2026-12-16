@@ -1549,7 +1549,7 @@ body.mobile-menu-open {
 
 .cricket-section--men-shoes {
   overflow: hidden;
-  background: linear-gradient(135deg, #fbf9f7 0%, #f7f3f0 100%);
+  background: linear-gradient(180deg, #faf7f4 0%, #f6f1ed 100%);
 }
 
 .cricket-pastel-bg {
@@ -1587,55 +1587,81 @@ body.mobile-menu-open {
 }
 
 .cricket-card--men-shoes {
-  background-color: #f7f5f3;
-  border: 1px solid #eae5e1;
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  background: linear-gradient(180deg, #f3f0ed 0%, #f7f5f3 58%, #faf9f8 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 22px;
+  box-shadow: 0 12px 30px rgba(24, 18, 14, 0.055), 0 2px 8px rgba(24, 18, 14, 0.03);
 }
 
 .cricket-card--men-shoes:hover {
-  border-color: #d6cfc9;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.055);
+  border-color: #ffffff;
+  box-shadow: 0 16px 36px rgba(24, 18, 14, 0.08), 0 4px 12px rgba(24, 18, 14, 0.04);
 }
 
 .cricket-card--men-shoes .cricket-card-media {
-  aspect-ratio: 1 / 0.92;
-  padding: 14px 6px 2px;
+  aspect-ratio: 1 / 0.96;
+  padding: 10px 0 0;
+  background: transparent;
 }
 
 .cricket-card--men-shoes .cricket-card-img {
-  transform: scale(1.18);
+  transform: scale(1.32);
+  mix-blend-mode: multiply;
+  filter: contrast(1.03);
 }
 
 .cricket-card.cricket-card--men-shoes:hover .cricket-card-img {
-  transform: scale(1.23);
+  transform: scale(1.37);
+}
+
+.cricket-card--men-shoes .cricket-card-badge {
+  top: 16px;
+  left: 16px;
+  background: #262321;
+  padding: 6px 14px;
+  font-size: 11px;
+}
+
+.cricket-card--men-shoes .cricket-wishlist-btn {
+  top: 16px;
+  right: 16px;
 }
 
 .cricket-card--men-shoes .cricket-card-body {
-  padding: 8px 16px 16px;
+  padding: 10px 18px 18px;
 }
 
 .cricket-card--men-shoes .cricket-card-category {
   color: #88827d;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .cricket-card--men-shoes .cricket-card-title {
+  font-size: clamp(13.5px, 1.05vw, 14.5px);
   margin-bottom: 5px;
 }
 
 .cricket-card--men-shoes .cricket-card-rating {
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 
 .cricket-card--men-shoes .cricket-card-price {
-  margin-bottom: 11px;
+  font-size: clamp(15px, 1.2vw, 16.5px);
+  margin-bottom: 12px;
 }
 
 .cricket-card--men-shoes .cricket-swatch {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-color: rgba(0, 0, 0, 0.14);
+}
+
+.cricket-card--men-shoes .cricket-cart-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border-color: #e6e2de;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
 }
 
 .cricket-wishlist-btn {
