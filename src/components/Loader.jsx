@@ -203,6 +203,8 @@ function sampleLogo(img, sampleWidth, sampleHeight) {
   offscreen.width = sampleWidth;
   offscreen.height = sampleHeight;
   const oCtx = offscreen.getContext('2d');
+  oCtx.imageSmoothingEnabled = true;
+  oCtx.imageSmoothingQuality = 'high';
   oCtx.drawImage(img, 0, 0, sampleWidth, sampleHeight);
   
   const imgData = oCtx.getImageData(0, 0, sampleWidth, sampleHeight);
@@ -280,15 +282,16 @@ function Loader({ onStartTransition, onLoaded }) {
      * Recalculates canvas size and particle positions relative to viewport size.
      */
     function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       canvas.width = Math.floor(vw * dpr);
       canvas.height = Math.floor(vh * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
       
-      // Enlarged by 30% from previous 480px cap while keeping centered position
-      logoWidth = Math.min(vw * 0.92, 624);
+      // Enlarged by 20% from previous 624px cap while keeping centered position
+      logoWidth = Math.min(vw * 0.94, 749);
       logoHeight = logoWidth / 2.668;
       logoX = (vw - logoWidth) / 2;
       logoY = (vh - logoHeight) / 2;
@@ -298,8 +301,8 @@ function Loader({ onStartTransition, onLoaded }) {
       
       // Update coordinates for each particle mapping to the centered logo
       particles.forEach(p => {
-        p.tx = logoX + (p.sourceX / 384) * logoWidth;
-        p.ty = logoY + (p.sourceY / 144) * logoHeight;
+        p.tx = logoX + (p.sourceX / 460) * logoWidth;
+        p.ty = logoY + (p.sourceY / 172) * logoHeight;
       });
       
       if (percentRef.current) {
@@ -546,7 +549,7 @@ function Loader({ onStartTransition, onLoaded }) {
         const group = colorGroups[color];
         for (let i = 0; i < group.length; i++) {
           const p = group[i];
-          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          ctx.fillRect(Math.round(p.x - p.size / 2), Math.round(p.y - p.size / 2), p.size, p.size);
         }
       }
     }
@@ -554,7 +557,7 @@ function Loader({ onStartTransition, onLoaded }) {
     // Set source for logo pixel extraction
     logoImg.src = '/assets/logo/one18.png';
     logoImg.onload = () => {
-      const points = sampleLogo(logoImg, 384, 144);
+      const points = sampleLogo(logoImg, 460, 172);
       particles = points.map(pt => {
         const p = new LoaderParticle(pt.x, pt.y, pt.r, pt.g, pt.b, pt.alpha);
         p.sourceX = pt.x;
