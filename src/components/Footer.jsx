@@ -56,19 +56,23 @@ function Footer() {
           />
 
           {/* Newsletter positioned inside the reserved blank right-side area on md+ and stacked on mobile */}
-          <div className="bg-[#080706] px-5 py-6 border-t border-white/10 md:border-t-0 md:bg-transparent md:p-0 md:absolute md:left-[73.2%] md:right-[4.2%] md:top-[16.5%] z-10">
-            <h3 className="font-['Outfit',sans-serif] text-[17px] md:text-[clamp(13px,1.25vw,19px)] font-semibold tracking-tight text-white mb-2 md:mb-[0.65vw]">
-              Stay in the Loop
+          <div className="bg-[#080706] px-5 py-6 border-t border-white/10 md:border-t-0 md:bg-transparent md:p-0 md:absolute md:left-[73.2%] md:right-[4.2%] md:top-[15.5%] z-10">
+            <h3 className="font-['Outfit',sans-serif] text-[14px] md:text-[clamp(11.5px,0.98vw,15px)] font-semibold tracking-[0.14em] uppercase text-white mb-2 md:mb-[0.45vw]">
+              STAY IN THE LOOP
             </h3>
+            <span
+              className="block w-7 h-[1.5px] bg-[#8fa69b]/85 mb-3.5 md:mb-[0.85vw]"
+              aria-hidden="true"
+            />
 
-            <p className="font-['Inter',sans-serif] text-[13.5px] md:text-[clamp(10.5px,0.92vw,14px)] leading-[1.55] text-white/75 mb-4 md:mb-[1.2vw] max-w-[340px]">
+            <p className="font-['Inter',sans-serif] text-[13px] md:text-[clamp(10.5px,0.88vw,13.5px)] leading-[1.6] text-white/70 mb-4 md:mb-[1.15vw] max-w-[330px]">
               Get updates on new drops, exclusive releases and more.
             </p>
 
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="flex items-stretch w-full max-w-[360px] h-[44px] md:h-[clamp(34px,3.1vw,46px)] rounded-[10px] border border-white/20 bg-white/[0.03] overflow-hidden transition-all duration-300 focus-within:border-[#ede2d2] focus-within:ring-1 focus-within:ring-[#ede2d2]/30"
+              className="flex items-stretch w-full max-w-[350px] h-[42px] md:h-[clamp(34px,2.95vw,44px)] rounded-[6px] border border-white/15 bg-[#121212] overflow-hidden transition-all duration-300 hover:border-white/25 focus-within:border-[#8fa69b] focus-within:ring-1 focus-within:ring-[#8fa69b]/30"
             >
               <label htmlFor="footer-newsletter-email" className="sr-only">
                 Email address
@@ -83,12 +87,12 @@ function Footer() {
                 }}
                 placeholder="Enter your email"
                 autoComplete="email"
-                className="flex-1 min-w-0 bg-transparent border-0 outline-none px-3.5 md:px-4 font-['Inter',sans-serif] text-[13px] md:text-[clamp(10.5px,0.9vw,13.5px)] text-white placeholder:text-white/50"
+                className="flex-1 min-w-0 bg-transparent border-0 outline-none px-3.5 md:px-4 font-['Inter',sans-serif] text-[13px] md:text-[clamp(10.5px,0.88vw,13px)] text-white placeholder:text-white/45"
               />
               <button
                 type="submit"
                 aria-label="Subscribe to newsletter"
-                className="group w-[44px] md:w-[clamp(36px,3.3vw,48px)] shrink-0 bg-[#ede2d2] hover:bg-white text-[#080706] flex items-center justify-center cursor-pointer transition-colors duration-250 active:scale-95"
+                className="group w-[44px] md:w-[clamp(36px,3.1vw,46px)] shrink-0 bg-[#8fa69b] hover:bg-[#a3b8ae] text-[#080706] flex items-center justify-center cursor-pointer transition-colors duration-250 active:scale-95"
               >
                 <svg
                   className="w-4 h-4 transition-transform duration-250 group-hover:translate-x-0.5"
@@ -109,8 +113,8 @@ function Footer() {
             {feedback.message && (
               <p
                 role="status"
-                className={`mt-2.5 font-['Inter',sans-serif] text-[12px] md:text-[clamp(10px,0.8vw,12px)] leading-snug ${
-                  feedback.type === 'error' ? 'text-[#f29d8b]' : 'text-[#ede2d2]'
+                className={`mt-2.5 font-['Inter',sans-serif] text-[12px] md:text-[clamp(10px,0.78vw,12px)] leading-snug ${
+                  feedback.type === 'error' ? 'text-[#f29d8b]' : 'text-[#a3b8ae]'
                 }`}
               >
                 {feedback.message}
