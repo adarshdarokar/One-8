@@ -1,4 +1,4 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useCallback, Suspense, lazy } from 'react';
 import Loader from './components/Loader.jsx';
 
 const Navbar = lazy(() => import('./components/Navbar.jsx'));
@@ -15,8 +15,8 @@ function App() {
 const [isLoaded, setIsLoaded] = useState(false);
 const [showHero, setShowHero] = useState(false);
 
-const handleStartTransition = () => setShowHero(true);
-const handleLoaded = () => setIsLoaded(true);
+const handleStartTransition = useCallback(() => setShowHero(true), []);
+const handleLoaded = useCallback(() => setIsLoaded(true), []);
 
 return (
 <>

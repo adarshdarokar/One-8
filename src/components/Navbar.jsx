@@ -80,13 +80,14 @@ function Navbar({ isLoaded }) {
 
   }, []);
 
-  // Mobile menu handling
+  // Sync body scroll-lock class with mobile drawer state
   useEffect(() => {
-    document.body.classList.toggle(
-      'mobile-menu-open',
-      mobileMenuOpen
-    );
+    document.body.classList.toggle('mobile-menu-open', mobileMenuOpen);
+    return () => document.body.classList.remove('mobile-menu-open');
+  }, [mobileMenuOpen]);
 
+  // Register global resize and Escape listeners once on mount
+  useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth > 768) {
         setMobileMenuOpen(false);
@@ -105,13 +106,10 @@ function Navbar({ isLoaded }) {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.classList.remove('mobile-menu-open');
-
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('keydown', handleKeyDown);
     };
-
-  }, [mobileMenuOpen]);
+  }, []);
 
   return (
     <header
@@ -143,6 +141,7 @@ function Navbar({ isLoaded }) {
                 key={menu}
                 href="#"
                 className={`nav-item ${activeMenu === menu ? 'active' : ''}`}
+                aria-expanded={activeMenu === menu && menuOpen}
                 onMouseEnter={() => openMegaMenu(menu)}
                 onClick={(e) => {
                   e.preventDefault();

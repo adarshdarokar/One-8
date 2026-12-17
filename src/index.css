@@ -52,6 +52,7 @@ body {
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 html::-webkit-scrollbar,
@@ -799,6 +800,7 @@ body.mobile-menu-open {
   aspect-ratio: 2172 / 724;
   background-color: var(--bg-primary);
   overflow: hidden;
+  touch-action: pan-y;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1330,8 +1332,8 @@ body.mobile-menu-open {
   font-family: var(--font-luxury);
   font-size: clamp(1.9rem, 2.75vw, 2.55rem);
   font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
   color: #1a1a1a;
   margin-bottom: 18px;
 }
@@ -2125,8 +2127,8 @@ body.mobile-menu-open {
   font-family: var(--font-luxury);
   font-size: clamp(1.75rem, 2.7vw, 2.5rem);
   font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
   color: #1a1a1a;
 }
 
@@ -2970,6 +2972,12 @@ body.mobile-menu-open {
   .mobile-nav-content {
     padding: 24px 14px;
   }
+}
+
+/* Accessibility: Clear keyboard focus indicator */
+:focus-visible {
+  outline: 2px solid #8fa69b;
+  outline-offset: 2px;
 }
 
 /* Accessibility: Respect user's reduced-motion preference */

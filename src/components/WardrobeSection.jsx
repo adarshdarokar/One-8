@@ -183,12 +183,12 @@ function WardrobeSection() {
       const absX = Math.abs(e.deltaX);
       const absY = Math.abs(e.deltaY);
 
-      if (absX > 25 || absY > 40) {
-        const dir = (absX > 25 ? e.deltaX > 0 : e.deltaY > 0) ? 'next' : 'prev';
+      if (absX > 22 && absX > absY) {
+        const dir = e.deltaX > 0 ? 'next' : 'prev';
         navigate(dir);
         wheelLock.current = setTimeout(() => {
           wheelLock.current = null;
-        }, 500);
+        }, 450);
       }
     };
 
@@ -200,23 +200,26 @@ function WardrobeSection() {
   }, [navigate]);
 
   // Touch swipe support for mobile and tablets
-  const handleTouchStart = (e) => {
+  const handleTouchStart = useCallback((e) => {
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
-  };
+  }, []);
 
-  const handleTouchEnd = (e) => {
-    if (isAnimating.current) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const touchEndY = e.changedTouches[0].clientY;
-    const diffX = touchEndX - touchStartX.current;
-    const diffY = touchEndY - touchStartY.current;
+  const handleTouchEnd = useCallback(
+    (e) => {
+      if (isAnimating.current) return;
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const diffX = touchEndX - touchStartX.current;
+      const diffY = touchEndY - touchStartY.current;
 
-    // Detect intentional horizontal swipe
-    if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
-      navigate(diffX < 0 ? 'next' : 'prev');
-    }
-  };
+      // Detect intentional horizontal swipe without interfering with vertical scroll
+      if (Math.abs(diffX) > 36 && Math.abs(diffX) > Math.abs(diffY) * 1.15) {
+        navigate(diffX < 0 ? 'next' : 'prev');
+      }
+    },
+    [navigate]
+  );
 
   return (
     <div className="wardrobe-flow-wrapper" ref={flowRef}>
