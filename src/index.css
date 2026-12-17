@@ -2074,7 +2074,7 @@ body.mobile-menu-open {
   width: 100%;
   max-width: 100%;
   background-color: #faf7f5;
-  padding: 0 clamp(20px, 3vw, 48px) clamp(56px, 6.5vw, 96px);
+  padding: 80px clamp(20px, 3vw, 48px) clamp(56px, 6.5vw, 96px);
   z-index: 10;
 }
 
@@ -2206,13 +2206,13 @@ body.mobile-menu-open {
 .elevate-card--clothing .elevate-card-img {
   -webkit-mask-image: linear-gradient(90deg, transparent 33.5%, #000 39.5%, #000 60.5%, transparent 66.5%);
   mask-image: linear-gradient(90deg, transparent 33.5%, #000 39.5%, #000 60.5%, transparent 66.5%);
-  transform: scale(1.24);
-  transform-origin: center 6%;
+  transform: scale(1.6);
+  transform-origin: center 4%;
 }
 
 .elevate-card--clothing:hover .elevate-card-img,
 .elevate-card--clothing:focus-visible .elevate-card-img {
-  transform: scale(1.29);
+  transform: scale(1.66);
 }
 
 .elevate-card-img {
@@ -2336,7 +2336,7 @@ body.mobile-menu-open {
 /* Mobile (<= 767px) */
 @media (max-width: 767px) {
   .elevate-section {
-    padding: 0 16px 48px;
+    padding: 52px 16px 48px;
   }
 
   .elevate-bottom-row {
