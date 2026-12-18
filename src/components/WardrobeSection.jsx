@@ -100,14 +100,14 @@ function WardrobeSection() {
         return nextIndex;
       }
 
-      const outgoingX = direction === 'next' ? -80 : 80;
-      const incomingX = direction === 'next' ? 80 : -80;
+      const outgoingX = direction === 'next' ? -48 : 48;
+      const incomingX = direction === 'next' ? 48 : -48;
 
       // Kill any in-flight tweens on these elements
       gsap.killTweensOf([currentEl, nextEl]);
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const animDuration = prefersReducedMotion ? 0 : 0.45;
+      const animDuration = prefersReducedMotion ? 0 : 0.52;
 
       // Set up incoming element before animation, preserving horizontal center
       gsap.set(nextEl, {
@@ -115,7 +115,7 @@ function WardrobeSection() {
         x: prefersReducedMotion ? 0 : incomingX,
         opacity: prefersReducedMotion ? 1 : 0,
         visibility: 'visible',
-        scale: prefersReducedMotion ? 1 : 0.96,
+        scale: prefersReducedMotion ? 1 : 0.985,
         force3D: true
       });
 
@@ -124,8 +124,8 @@ function WardrobeSection() {
         xPercent: -50,
         x: prefersReducedMotion ? 0 : outgoingX,
         opacity: 0,
-        scale: prefersReducedMotion ? 1 : 0.96,
-        duration: animDuration,
+        scale: prefersReducedMotion ? 1 : 0.985,
+        duration: animDuration * 0.85,
         ease: 'power2.inOut',
         force3D: true,
         overwrite: 'auto',
@@ -141,7 +141,7 @@ function WardrobeSection() {
         opacity: 1,
         scale: 1,
         duration: animDuration,
-        ease: 'power2.inOut',
+        ease: 'power3.out',
         force3D: true,
         overwrite: 'auto',
         onComplete: () => {
@@ -278,6 +278,7 @@ function WardrobeSection() {
               className={`wardrobe-model-item ${idx === currentIndex ? 'active' : ''}`}
               aria-hidden={idx !== currentIndex}
             >
+              <div className="wardrobe-contact-shadow" aria-hidden="true" />
               <img
                 src={model.src}
                 alt={model.alt}
