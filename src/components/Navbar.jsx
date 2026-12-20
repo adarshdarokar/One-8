@@ -35,6 +35,7 @@ function Navbar({ isLoaded }) {
   const scrollFrame = useRef(null);
   const searchInputRef = useRef(null);
   const typedKeywordRef = useRef(null);
+  const typingTimelineRef = useRef(null);
 
   const openMegaMenu = useCallback((menuType) => {
     if (window.innerWidth <= 768) return;
@@ -142,6 +143,7 @@ function Navbar({ isLoaded }) {
     const ctx = gsap.context(() => {
       const state = { len: 0 };
       const tl = gsap.timeline({ repeat: -1 });
+      typingTimelineRef.current = tl;
 
       SEARCH_KEYWORDS.forEach((word) => {
         // Type forward letter by letter
@@ -169,7 +171,27 @@ function Navbar({ isLoaded }) {
       });
     });
 
-    return () => ctx.revert();
+    return () => {
+      typingTimelineRef.current = null;
+      ctx.revert();
+    };
+  }, []);
+
+  const handleSearchBoxClick = useCallback(() => {
+    typingTimelineRef.current?.pause();
+    searchInputRef.current?.focus();
+  }, []);
+
+  const handleSearchFocus = useCallback(() => {
+    setSearchFocused(true);
+    typingTimelineRef.current?.pause();
+  }, []);
+
+  const handleSearchBlur = useCallback((e) => {
+    setSearchFocused(false);
+    if (!e.target.value) {
+      typingTimelineRef.current?.play();
+    }
   }, []);
 
   return (
@@ -240,7 +262,7 @@ function Navbar({ isLoaded }) {
           <div
             className="nav-search-box"
             role="search"
-            onClick={() => searchInputRef.current?.focus()}
+            onClick={handleSearchBoxClick}
           >
             <svg
               className="nav-search-icon"
@@ -264,17 +286,24 @@ function Navbar({ isLoaded }) {
                 type="text"
                 className="nav-search-input"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchQuery(val);
+                  if (val) typingTimelineRef.current?.pause();
+                }}
+                onFocus={handleSearchFocus}
+                onBlur={handleSearchBlur}
                 aria-label="Search for products"
               />
-              {!searchQuery && !searchFocused && (
-                <span className="nav-search-placeholder" aria-hidden="true">
-                  Search for&nbsp;
-                  <span ref={typedKeywordRef} className="nav-search-keyword" />
-                </span>
-              )}
+              <span
+                className={`nav-search-placeholder${
+                  searchQuery || searchFocused ? ' is-hidden' : ''
+                }`}
+                aria-hidden="true"
+              >
+                Search for&nbsp;
+                <span ref={typedKeywordRef} className="nav-search-keyword" />
+              </span>
             </div>
           </div>
 
