@@ -1,7 +1,17 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
+import { gsap } from 'gsap';
 import MegaMenu from './MegaMenu.jsx';
 
 const NAV_MENUS = ['featured', 'women', 'men', 'calendar'];
+const SEARCH_KEYWORDS = [
+  'Caps',
+  'Cricket',
+  'Jackets',
+  'Running Shoes',
+  'Sneakers',
+  'Cricket Shoes',
+  'T-Shirts',
+];
 
 const getMenuLabel = (menu) => {
   switch (menu) {
@@ -18,9 +28,13 @@ function Navbar({ isLoaded }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
 
   const closeTimeout = useRef(null);
   const scrollFrame = useRef(null);
+  const searchInputRef = useRef(null);
+  const typedKeywordRef = useRef(null);
 
   const openMegaMenu = useCallback((menuType) => {
     if (window.innerWidth <= 768) return;
@@ -111,6 +125,53 @@ function Navbar({ isLoaded }) {
     };
   }, []);
 
+  // GSAP infinite character-by-character typing & deleting animation
+  useEffect(() => {
+    const keywordEl = typedKeywordRef.current;
+    if (!keywordEl) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (prefersReducedMotion) {
+      keywordEl.textContent = SEARCH_KEYWORDS[0];
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const state = { len: 0 };
+      const tl = gsap.timeline({ repeat: -1 });
+
+      SEARCH_KEYWORDS.forEach((word) => {
+        // Type forward letter by letter
+        tl.to(state, {
+          len: word.length,
+          duration: Math.max(0.45, word.length * 0.085),
+          ease: 'none',
+          onUpdate: () => {
+            keywordEl.textContent = word.slice(0, Math.round(state.len));
+          },
+        });
+        // Hold briefly after finishing the word
+        tl.to({}, { duration: 1.15 });
+        // Delete backward letter by letter
+        tl.to(state, {
+          len: 0,
+          duration: Math.max(0.28, word.length * 0.045),
+          ease: 'none',
+          onUpdate: () => {
+            keywordEl.textContent = word.slice(0, Math.round(state.len));
+          },
+        });
+        // Brief pause before next keyword
+        tl.to({}, { duration: 0.25 });
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <header
       className={`navbar ${isLoaded ? 'visible' : ''} ${menuOpen ? 'menu-open' : ''} ${scrolled ? 'scrolled' : ''} ${mobileMenuOpen ? 'mobile-menu-active' : ''}`}
@@ -175,55 +236,104 @@ function Navbar({ isLoaded }) {
         {/* Right Side Actions */}
         <div className="nav-right">
 
-          <button className="nav-btn-icon" aria-label="Search">
+          {/* Transparent Search Box with GSAP Infinite Typing Placeholder */}
+          <div
+            className="nav-search-box"
+            role="search"
+            onClick={() => searchInputRef.current?.focus()}
+          >
             <svg
-              width="18"
-              height="18"
+              className="nav-search-icon"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
             >
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <span className="nav-icon-text">Search</span>
-          </button>
 
-          <button className="nav-btn-icon" aria-label="Wishlist">
+            <div className="nav-search-field">
+              <input
+                ref={searchInputRef}
+                type="text"
+                className="nav-search-input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
+                aria-label="Search for products"
+              />
+              {!searchQuery && !searchFocused && (
+                <span className="nav-search-placeholder" aria-hidden="true">
+                  Search for&nbsp;
+                  <span ref={typedKeywordRef} className="nav-search-keyword" />
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Standalone Search Icon Button (shown on compact viewports <= 960px) */}
+          <button
+            type="button"
+            className="nav-btn-icon nav-search-compact-btn"
+            aria-label="Search"
+          >
             <svg
-              width="18"
-              height="18"
+              width="19"
+              height="19"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+
+          {/* Standalone Outline Wishlist Icon */}
+          <button type="button" className="nav-btn-icon" aria-label="Wishlist">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
-            <span className="nav-icon-text">Wishlist</span>
           </button>
 
-          <button className="nav-btn-icon" aria-label="Cart">
+          {/* Standalone Outline Shopping Bag Icon */}
+          <button type="button" className="nav-btn-icon" aria-label="Cart">
             <svg
-              width="18"
-              height="18"
+              width="19"
+              height="19"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
             >
               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
               <line x1="3" y1="6" x2="21" y2="6"></line>
               <path d="M16 10a4 4 0 0 1-8 0"></path>
             </svg>
-            <span className="nav-icon-text">Cart</span>
           </button>
 
         </div>
