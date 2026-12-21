@@ -2,7 +2,13 @@ import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { gsap } from 'gsap';
 import MegaMenu from './MegaMenu.jsx';
 
-const NAV_MENUS = ['featured', 'women', 'men', 'calendar'];
+const NAV_ITEMS = [
+  { id: 'featured', label: 'Featured', hasMenu: true },
+  { id: 'women', label: 'Women', hasMenu: true },
+  { id: 'men', label: 'Men', hasMenu: true },
+  { id: 'kids', label: 'Kids', hasMenu: false },
+];
+
 const SEARCH_KEYWORDS = [
   'Caps',
   'Cricket',
@@ -13,19 +19,11 @@ const SEARCH_KEYWORDS = [
   'T-Shirts',
 ];
 
-const getMenuLabel = (menu) => {
-  switch (menu) {
-    case 'featured': return 'Featured';
-    case 'women': return 'Women';
-    case 'men': return 'Men';
-    case 'calendar': return 'Release Calendar';
-    default: return menu;
-  }
-};
-
 function Navbar({ isLoaded }) {
   const [activeMenu, setActiveMenu] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navHovered, setNavHovered] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -37,62 +35,59 @@ function Navbar({ isLoaded }) {
   const typedKeywordRef = useRef(null);
   const typingTimelineRef = useRef(null);
 
-  const openMegaMenu = useCallback((menuType) => {
+  const isWhiteState =
+    (navHovered || menuOpen || scrolled || searchFocused) && !mobileMenuOpen;
+
+  const openMegaMenu = useCallback((menuId) => {
     if (window.innerWidth <= 768) return;
-
     clearTimeout(closeTimeout.current);
-
-    setActiveMenu(menuType);
-    setMenuOpen(true);
-
-  }, []);
-
-  const requestMenuClose = useCallback(() => {
-    clearTimeout(closeTimeout.current);
-
-    closeTimeout.current = setTimeout(() => {
+    setHoveredNav(menuId);
+    if (menuId === 'kids') {
       setMenuOpen(false);
       setActiveMenu(null);
-    }, 150);
-
+      return;
+    }
+    setActiveMenu(menuId);
+    setMenuOpen(true);
   }, []);
 
-  const cancelMenuClose = useCallback(() => {
+  const handleHeaderEnter = useCallback(() => {
     clearTimeout(closeTimeout.current);
+    setNavHovered(true);
+  }, []);
+
+  const handleHeaderLeave = useCallback(() => {
+    clearTimeout(closeTimeout.current);
+    setHoveredNav(null);
+    closeTimeout.current = setTimeout(() => {
+      setNavHovered(false);
+      setMenuOpen(false);
+      setActiveMenu(null);
+    }, 140);
   }, []);
 
   // Optimized scroll handling
   useEffect(() => {
     const handleScroll = () => {
       if (scrollFrame.current !== null) return;
-
       scrollFrame.current = requestAnimationFrame(() => {
         const isScrolled = window.scrollY > 50;
-
-        setScrolled((prev) =>
-          prev === isScrolled ? prev : isScrolled
-        );
-
+        setScrolled((prev) => (prev === isScrolled ? prev : isScrolled));
         scrollFrame.current = null;
       });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Set initial scroll state
     handleScroll();
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
-
       if (scrollFrame.current !== null) {
         cancelAnimationFrame(scrollFrame.current);
         scrollFrame.current = null;
       }
-
       clearTimeout(closeTimeout.current);
     };
-
   }, []);
 
   // Sync body scroll-lock class with mobile drawer state
@@ -114,6 +109,8 @@ function Navbar({ isLoaded }) {
         setMobileMenuOpen(false);
         setMenuOpen(false);
         setActiveMenu(null);
+        setNavHovered(false);
+        setHoveredNav(null);
       }
     };
 
@@ -146,7 +143,6 @@ function Navbar({ isLoaded }) {
       typingTimelineRef.current = tl;
 
       SEARCH_KEYWORDS.forEach((word) => {
-        // Type forward letter by letter
         tl.to(state, {
           len: word.length,
           duration: Math.max(0.45, word.length * 0.085),
@@ -155,9 +151,7 @@ function Navbar({ isLoaded }) {
             keywordEl.textContent = word.slice(0, Math.round(state.len));
           },
         });
-        // Hold briefly after finishing the word
         tl.to({}, { duration: 1.15 });
-        // Delete backward letter by letter
         tl.to(state, {
           len: 0,
           duration: Math.max(0.28, word.length * 0.045),
@@ -166,7 +160,6 @@ function Navbar({ isLoaded }) {
             keywordEl.textContent = word.slice(0, Math.round(state.len));
           },
         });
-        // Brief pause before next keyword
         tl.to({}, { duration: 0.25 });
       });
     });
@@ -196,16 +189,19 @@ function Navbar({ isLoaded }) {
 
   return (
     <header
-      className={`navbar ${isLoaded ? 'visible' : ''} ${menuOpen ? 'menu-open' : ''} ${scrolled ? 'scrolled' : ''} ${mobileMenuOpen ? 'mobile-menu-active' : ''}`}
-      onMouseLeave={requestMenuClose}
-      onMouseEnter={cancelMenuClose}
+      className={`navbar ${isLoaded ? 'visible' : ''} ${
+        isWhiteState ? 'nav-white' : ''
+      } ${menuOpen ? 'menu-open' : ''} ${scrolled ? 'scrolled' : ''} ${
+        mobileMenuOpen ? 'mobile-menu-active' : ''
+      }`}
+      onMouseEnter={handleHeaderEnter}
+      onMouseLeave={handleHeaderLeave}
     >
       <div className="nav-container">
-
         {/* Left Side */}
         <div className="nav-left">
-
           <button
+            type="button"
             className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="Toggle mobile menu"
@@ -218,46 +214,57 @@ function Navbar({ isLoaded }) {
           </button>
 
           {/* Desktop Navigation */}
-          <div className="nav-desktop-links">
-            {NAV_MENUS.map((menu) => (
-              <a
-                key={menu}
-                href="#"
-                className={`nav-item ${activeMenu === menu ? 'active' : ''}`}
-                aria-expanded={activeMenu === menu && menuOpen}
-                onMouseEnter={() => openMegaMenu(menu)}
-                onClick={(e) => {
-                  e.preventDefault();
-                  openMegaMenu(menu);
-                }}
-              >
-                {getMenuLabel(menu)}
-              </a>
-            ))}
-          </div>
-
+          <nav className="nav-desktop-links" aria-label="Primary Navigation">
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                activeMenu === item.id ||
+                (item.id === 'kids' && hoveredNav === 'kids');
+              return (
+                <a
+                  key={item.id}
+                  href="#"
+                  className={`nav-item${isActive ? ' active' : ''}`}
+                  aria-expanded={
+                    item.hasMenu ? activeMenu === item.id && menuOpen : undefined
+                  }
+                  onMouseEnter={() => openMegaMenu(item.id)}
+                  onFocus={() => openMegaMenu(item.id)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (item.hasMenu) {
+                      openMegaMenu(item.id);
+                    }
+                  }}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* Center Logo */}
+        {/* Center Logo: ONE8 symbol stacked over lowercase wordmark */}
         <div className="nav-center">
           <a
             href="#"
-            className="logo-link"
+            className="logo-link nav-brand-stack"
             onClick={(e) => e.preventDefault()}
+            aria-label="ONE8 Home"
           >
             <img
               src="/assets/logo/one18.png"
-              alt="ONE8 Logo"
+              alt=""
               className="nav-logo"
               loading="eager"
               decoding="async"
+              aria-hidden="true"
             />
+            <span className="nav-logo-wordmark">one8</span>
           </a>
         </div>
 
-        {/* Right Side Actions */}
+        {/* Right Side Actions: Search → Wishlist → Lightning User → Shopping Bag */}
         <div className="nav-right">
-
           {/* Transparent Search Box with GSAP Infinite Typing Placeholder */}
           <div
             className="nav-search-box"
@@ -266,8 +273,8 @@ function Navbar({ isLoaded }) {
           >
             <svg
               className="nav-search-icon"
-              width="15"
-              height="15"
+              width="16"
+              height="16"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -307,15 +314,15 @@ function Navbar({ isLoaded }) {
             </div>
           </div>
 
-          {/* Standalone Search Icon Button (shown on compact viewports <= 960px) */}
+          {/* Standalone Search Icon Button (compact viewports <= 960px) */}
           <button
             type="button"
             className="nav-btn-icon nav-search-compact-btn"
             aria-label="Search"
           >
             <svg
-              width="19"
-              height="19"
+              width="20"
+              height="20"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -346,10 +353,14 @@ function Navbar({ isLoaded }) {
             </svg>
           </button>
 
-          {/* Standalone Outline Lightning User Icon */}
+          {/* Standalone Lightning User Icon (preserves golden lightning on both dark & white navbars) */}
           <button type="button" className="nav-btn-icon" aria-label="Account">
             <img
-              src="/assets/logo/Lightning User Icon.png"
+              src={
+                isWhiteState
+                  ? '/assets/logo/Lightning User Icon dark.png'
+                  : '/assets/logo/Lightning User Icon.png'
+              }
               alt=""
               className="nav-action-img nav-action-user"
               loading="eager"
@@ -371,7 +382,6 @@ function Navbar({ isLoaded }) {
               aria-hidden="true"
             />
           </button>
-
         </div>
       </div>
 
@@ -389,11 +399,10 @@ function Navbar({ isLoaded }) {
         aria-hidden={!mobileMenuOpen}
       >
         <div className="mobile-nav-content">
-
           <nav className="mobile-nav-list">
-            {NAV_MENUS.map((menu) => (
+            {NAV_ITEMS.map((item) => (
               <a
-                key={menu}
+                key={item.id}
                 href="#"
                 className="mobile-nav-item"
                 onClick={(e) => {
@@ -401,7 +410,7 @@ function Navbar({ isLoaded }) {
                   setMobileMenuOpen(false);
                 }}
               >
-                {getMenuLabel(menu)}
+                {item.label}
               </a>
             ))}
           </nav>
@@ -410,10 +419,9 @@ function Navbar({ isLoaded }) {
 
           <div className="mobile-nav-extra">
             {[
-              'About us',
-              'My account',
-              'Contact us',
-              'Return & Exchange Portal'
+              'My Account',
+              'Wishlist',
+              'Return & Exchange Portal',
             ].map((label) => (
               <a
                 key={label}
@@ -428,20 +436,17 @@ function Navbar({ isLoaded }) {
               </a>
             ))}
           </div>
-
         </div>
       </div>
 
-      {/* Mega Menu */}
+      {/* Mega Menu (Featured, Women, Men only — Kids has no mega menu) */}
       <MegaMenu
         activeMenu={activeMenu}
         isOpen={menuOpen}
-        onMouseEnter={cancelMenuClose}
-        onMouseLeave={requestMenuClose}
+        onMouseEnter={handleHeaderEnter}
+        onMouseLeave={handleHeaderLeave}
       />
-
     </header>
-
   );
 }
 

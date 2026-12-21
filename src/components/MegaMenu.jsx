@@ -1,215 +1,251 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
+
+const FEATURED_SIDEBAR = [
+  'Bestsellers',
+  'New Arrivals',
+  'The 25HOUR',
+  'Active Lifestyle',
+  'Hybrid Workout',
+];
+
+const GENDER_SIDEBAR = [
+  { id: 'featured', label: 'Featured', hasArrow: true },
+  { id: 'footwear', label: 'Footwear', hasArrow: true },
+  { id: 'clothing', label: 'Clothing', hasArrow: true },
+  { id: 'accessories', label: 'Accessories', hasArrow: true },
+  { id: 'activity', label: 'Activity', hasArrow: true },
+  { id: 'bestsellers', label: 'Bestsellers', hasArrow: false },
+  { id: 'new-arrivals', label: 'New Arrivals', hasArrow: false },
+];
+
+const FEATURED_CARDS = [
+  {
+    title: 'An Ode to Cricket',
+    src: '/assets/FeaturedImages/Cricket.png',
+    alt: 'An Ode to Cricket',
+  },
+  {
+    title: 'Active Lifestyle',
+    src: '/assets/FeaturedImages/Active Lifestyle.png',
+    alt: 'Active Lifestyle',
+  },
+  {
+    title: 'Hybrid Workout',
+    src: '/assets/FeaturedImages/Hybird Workout.png',
+    alt: 'Hybrid Workout',
+  },
+];
+
+const WOMEN_CARDS = [
+  { title: 'Yoga', src: '/assets/Women/Gym.png', alt: 'Yoga' },
+  { title: 'Colour Edit', src: '/assets/Women/Sneakers.png', alt: 'Colour Edit' },
+];
+
+const MEN_CARDS = [
+  {
+    title: 'Seam Collection',
+    src: '/assets/Men/Seam collection.png',
+    alt: 'Seam Collection',
+  },
+  { title: 'Active Lifestyle', src: '/assets/Men/gym.png', alt: 'Active Lifestyle' },
+  { title: 'Running', src: '/assets/Men/running.png', alt: 'Running' },
+];
+
+const FOOTER_LINKS = ['My Account', 'Wishlist', 'Return & Exchange Portal'];
 
 /**
  * MegaMenu Component for ONE8.
- * Renders the full-screen desktop navigation overlay.
- * Separated into a left grey sidebar nav with category subsections
- * and a right grid content area rendering high-quality product assets
- * based on the active navbar selection.
- * Memoized to prevent re-renders unless categories or visibility flags transition.
- *
- * @param {Object} props
- * @param {string|null} props.activeMenu - Selected category identifier ('featured', 'women', 'men', 'calendar', or null)
- * @param {boolean} props.isOpen - Determines if the dropdown wrapper is visible
- * @param {Function} props.onMouseEnter - Cancels close timeouts on mouse enter
- * @param {Function} props.onMouseLeave - Initiates close delay on mouse exit
+ * Replicates the official ONE8 Featured, Women, and Men mega menus with
+ * sidebar hierarchy, cyan active arrows, subcategory column, rounded cards,
+ * and subtle background ONE8 watermarks.
  */
 function MegaMenu({ activeMenu, isOpen, onMouseEnter, onMouseLeave }) {
+  const [womenSub, setWomenSub] = useState('featured');
+  const [menSub, setMenSub] = useState('featured');
+
+  const isGenderMenu = activeMenu === 'women' || activeMenu === 'men';
+  const activeSub = activeMenu === 'women' ? womenSub : menSub;
+  const setActiveSub = activeMenu === 'women' ? setWomenSub : setMenSub;
+  const activeCards = activeMenu === 'women' ? WOMEN_CARDS : MEN_CARDS;
+
   return (
-    <div 
-      id="mega-menu" 
+    <div
+      id="mega-menu"
       className={`mega-menu-container ${isOpen ? 'open' : ''}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      aria-hidden={!isOpen}
     >
       <div className="mega-menu-content">
-        
-        {/* LEFT SIDEBAR SECTION (Grey background sidebar containing quick-links and brand indicators) */}
-        <div className="mega-menu-sidebar">
+        {/* LEFT SIDEBAR */}
+        <aside className="mega-menu-sidebar">
           <div className="sidebar-nav">
-            
-            {/* Featured Section Links */}
-            <div className="sidebar-section">
-              <span className={`sidebar-nav-title ${activeMenu === 'featured' ? 'active' : ''}`}>
-                Featured
-              </span>
-              {activeMenu === 'featured' && (
-                <div className="sidebar-submenu">
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>An Ode to Cricket</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Active Lifestyle</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Cover Drive</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Hybrid Workout</a>
-                </div>
-              )}
-            </div>
+            {activeMenu === 'featured' && (
+              <ul className="sidebar-menu-list">
+                {FEATURED_SIDEBAR.map((label) => (
+                  <li key={label}>
+                    <a
+                      href="#"
+                      className="sidebar-menu-link"
+                      onClick={(e) => e.preventDefault()}
+                    >
+                      <span>{label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-            {/* Women's Section Links */}
-            <div className="sidebar-section">
-              <span className={`sidebar-nav-title ${activeMenu === 'women' ? 'active' : ''}`}>
-                Women
-              </span>
-              {activeMenu === 'women' && (
-                <div className="sidebar-submenu">
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Featured</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Footwear</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Clothing</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Caps</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Activity</a>
-                </div>
-              )}
-            </div>
-
-            {/* Men's Section Links */}
-            <div className="sidebar-section">
-              <span className={`sidebar-nav-title ${activeMenu === 'men' ? 'active' : ''}`}>
-                Men
-              </span>
-              {activeMenu === 'men' && (
-                <div className="sidebar-submenu">
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Featured</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Footwear</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Clothing</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Caps</a>
-                  <a href="#" className="sidebar-submenu-item" onClick={(e) => e.preventDefault()}>Activity</a>
-                </div>
-              )}
-            </div>
-
-            {/* Release Calendar Subsection */}
-            <div className="sidebar-section">
-              <span className={`sidebar-nav-title ${activeMenu === 'calendar' ? 'active' : ''}`}>
-                Release Calendar
-              </span>
-            </div>
-
+            {isGenderMenu && (
+              <ul className="sidebar-menu-list">
+                {GENDER_SIDEBAR.map((item) => {
+                  const isActive = activeSub === item.id;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={`sidebar-menu-link${isActive ? ' is-active' : ''}`}
+                        onMouseEnter={() => setActiveSub(item.id)}
+                        onClick={() => setActiveSub(item.id)}
+                      >
+                        <span>{item.label}</span>
+                        {item.hasArrow && (
+                          <svg
+                            className={`sidebar-arrow${isActive ? ' is-active' : ''}`}
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.9"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                            <polyline points="13 6 19 12 13 18" />
+                          </svg>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
 
-          {/* Footer links at the bottom of the sidebar */}
           <div className="sidebar-footer">
-            <a href="#" className="sidebar-footer-link" onClick={(e) => e.preventDefault()}>About us</a>
-            <a href="#" className="sidebar-footer-link" onClick={(e) => e.preventDefault()}>My account</a>
-            <a href="#" className="sidebar-footer-link" onClick={(e) => e.preventDefault()}>Contact us</a>
-            <a href="#" className="sidebar-footer-link" onClick={(e) => e.preventDefault()}>Return & Exchange Portal</a>
+            {FOOTER_LINKS.map((label) => (
+              <a
+                key={label}
+                href="#"
+                className="sidebar-footer-link"
+                onClick={(e) => e.preventDefault()}
+              >
+                {label}
+              </a>
+            ))}
           </div>
-        </div>
 
-        {/* RIGHT CONTENT SECTION (Changes dynamically based on the parent's activeMenu state) */}
+          {/* Subtle sidebar emblem watermark */}
+          <img
+            src="/assets/logo/one18.png"
+            alt=""
+            className="sidebar-emblem-watermark"
+            aria-hidden="true"
+            draggable={false}
+          />
+        </aside>
+
+        {/* RIGHT CONTENT PANEL */}
         <div className="mega-menu-main">
-
-          {/* Featured Panel Content Grid */}
           {activeMenu === 'featured' && (
-            <div className="mega-grid">
-              <div className="mega-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/FeaturedImages/Cricket.png" alt="Cricket" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="mega-card-title">Cricket</h3>
+            <div className="mega-featured-grid">
+              {FEATURED_CARDS.map((card) => (
+                <a
+                  key={card.title}
+                  href="#"
+                  className="mega-card"
+                  onClick={(e) => e.preventDefault()}
+                >
+                  <div className="mega-img-wrapper">
+                    <img
+                      src={card.src}
+                      alt={card.alt}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  </div>
+                  <h3 className="mega-card-title">{card.title}</h3>
+                </a>
+              ))}
+            </div>
+          )}
+
+          {isGenderMenu && (
+            <div className="mega-gender-layout">
+              <div className="mega-subcol">
+                <h4 className="mega-subcol-heading">FEATURED</h4>
+                <span className="mega-subcol-eyebrow">BY COLLECTION</span>
+                <ul className="mega-subcol-list">
+                  <li>
+                    <a
+                      href="#"
+                      className="mega-subcol-link"
+                      onClick={(e) => e.preventDefault()}
+                    >
+                      Seam Collection
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#"
+                      className="mega-subcol-link"
+                      onClick={(e) => e.preventDefault()}
+                    >
+                      Active Lifestyle
+                    </a>
+                  </li>
+                </ul>
               </div>
-              <div className="mega-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/FeaturedImages/Active Lifestyle.png" alt="Active Lifestyle" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="mega-card-title">Active Lifestyle</h3>
-              </div>
-              <div className="mega-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/FeaturedImages/Hybird Workout.png" alt="Hybrid Workout" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="mega-card-title">Hybrid Workout</h3>
+
+              <div
+                className={`mega-gender-cards${
+                  activeMenu === 'women' ? ' is-women' : ' is-men'
+                }`}
+              >
+                {activeCards.map((card) => (
+                  <a
+                    key={card.title}
+                    href="#"
+                    className="mega-card"
+                    onClick={(e) => e.preventDefault()}
+                  >
+                    <div className="mega-img-wrapper">
+                      <img
+                        src={card.src}
+                        alt={card.alt}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </div>
+                    <h3 className="mega-card-title">{card.title}</h3>
+                  </a>
+                ))}
               </div>
             </div>
           )}
 
-          {/* Women Panel Content Grid (Two-column layout block) */}
-          {activeMenu === 'women' && (
-            <div className="mega-grid cols-2">
-              <div className="mega-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/Women/Gym.png" alt="Gym" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="mega-card-title">Gym</h3>
-              </div>
-              <div className="mega-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/Women/Sneakers.png" alt="Sneakers" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="mega-card-title">Sneakers</h3>
-              </div>
-            </div>
-          )}
-
-          {/* Men Panel Content Grid */}
-          {activeMenu === 'men' && (
-            <div className="mega-grid">
-              <div className="mega-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/Men/Seam collection.png" alt="Seam Collection" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="mega-card-title">Seam Collection</h3>
-              </div>
-              <div className="mega-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/Men/gym.png" alt="Gym" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="mega-card-title">Gym</h3>
-              </div>
-              <div className="mega-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/Men/running.png" alt="Running" loading="lazy" decoding="async" />
-                </div>
-                <h3 className="mega-card-title">Running</h3>
-              </div>
-            </div>
-          )}
-
-          {/* Release Calendar Panel Content Grid (Preview product cards with wishlist buttons) */}
-          {activeMenu === 'calendar' && (
-            <div className="mega-grid">
-              <div className="mega-card release-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/Release Calendar/25 Hour pro.png" alt="25 Hour Pro" loading="lazy" decoding="async" />
-                  <button className="card-heart-btn" aria-label="Add to Wishlist" onClick={(e) => e.stopPropagation()}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                  </button>
-                </div>
-                <h3 className="mega-card-title">25 Hour Pro</h3>
-                <span className="release-tag">COMING SOON</span>
-              </div>
-              <div className="mega-card release-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/Release Calendar/Pro load VI.png" alt="Pro Load VI" loading="lazy" decoding="async" />
-                  <button className="card-heart-btn" aria-label="Add to Wishlist" onClick={(e) => e.stopPropagation()}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                  </button>
-                </div>
-                <h3 className="mega-card-title">Pro Load VI</h3>
-                <span className="release-tag">COMING SOON</span>
-              </div>
-              <div className="mega-card release-card" onClick={(e) => e.preventDefault()}>
-                <div className="mega-img-wrapper">
-                  <img src="/assets/Release Calendar/sonic Heap.png" alt="Sonic Heap" loading="lazy" decoding="async" />
-                  <button className="card-heart-btn" aria-label="Add to Wishlist" onClick={(e) => e.stopPropagation()}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                  </button>
-                </div>
-                <h3 className="mega-card-title">Sonic Heap</h3>
-                <span className="release-tag">COMING SOON</span>
-              </div>
-            </div>
-          )}
-
+          {/* Subtle oversized one8 text watermark */}
+          <span className="mega-wordmark-watermark" aria-hidden="true">
+            one8
+          </span>
         </div>
-
       </div>
     </div>
   );
 }
 
 export default memo(MegaMenu);
-
