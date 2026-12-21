@@ -332,12 +332,12 @@ function Navbar({ isLoaded }) {
           {/* Standalone Outline Wishlist Icon */}
           <button type="button" className="nav-btn-icon" aria-label="Wishlist">
             <svg
-              width="19"
-              height="19"
+              width="29"
+              height="29"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.75"
+              strokeWidth="1.55"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -346,23 +346,30 @@ function Navbar({ isLoaded }) {
             </svg>
           </button>
 
+          {/* Standalone Outline Lightning User Icon */}
+          <button type="button" className="nav-btn-icon" aria-label="Account">
+            <img
+              src="/assets/logo/Lightning User Icon.png"
+              alt=""
+              className="nav-action-img nav-action-user"
+              loading="eager"
+              decoding="async"
+              draggable={false}
+              aria-hidden="true"
+            />
+          </button>
+
           {/* Standalone Outline Shopping Bag Icon */}
           <button type="button" className="nav-btn-icon" aria-label="Cart">
-            <svg
-              width="19"
-              height="19"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+            <img
+              src="/assets/logo/one8-shopping-bag.svg"
+              alt=""
+              className="nav-action-img nav-action-bag"
+              loading="eager"
+              decoding="async"
+              draggable={false}
               aria-hidden="true"
-            >
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <path d="M16 10a4 4 0 0 1-8 0"></path>
-            </svg>
+            />
           </button>
 
         </div>
