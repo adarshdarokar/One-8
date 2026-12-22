@@ -164,7 +164,22 @@ function Navbar({ isLoaded }) {
       });
     });
 
+    const handleVisibility = () => {
+      const tl = typingTimelineRef.current;
+      if (!tl) return;
+      if (document.hidden) {
+        tl.pause();
+      } else if (
+        document.activeElement !== searchInputRef.current &&
+        !searchInputRef.current?.value
+      ) {
+        tl.play();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
       typingTimelineRef.current = null;
       ctx.revert();
     };

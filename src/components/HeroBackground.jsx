@@ -13,24 +13,57 @@ import React, { useEffect, useRef, memo } from 'react';
  */
 function HeroBackground({ isLoaded, currentSlide }) {
   const videoRef = useRef(null);
+  const containerRef = useRef(null);
+  const isInViewRef = useRef(true);
   // Fetch from global preloaded video stream URL if present; fallback to path
   const videoSrc = window.preloadedVideoUrl || '/assets/video/One8.mp4';
 
+  // Pause video when scrolled offscreen or when browser tab becomes inactive
+  useEffect(() => {
+    const video = videoRef.current;
+    const container = containerRef.current;
+    if (!video || !container) return;
+
+    const syncPlayback = () => {
+      if (currentSlide === 1 && isInViewRef.current && !document.hidden) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isInViewRef.current = Boolean(entries[0]?.isIntersecting);
+        syncPlayback();
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+
+    const handleVisibility = () => syncPlayback();
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [currentSlide]);
+
   // Synchronize video playback states with slider transitions to conserve system resources
   useEffect(() => {
-    if (!videoRef.current) return;
-    if (currentSlide === 1) {
-      videoRef.current.currentTime = 0;
-      // Play video with autoplay fallback catch to prevent browser security exceptions
-      videoRef.current.play().catch(err => console.log('Autoplay blocked:', err));
+    const video = videoRef.current;
+    if (!video) return;
+    if (currentSlide === 1 && isInViewRef.current && !document.hidden) {
+      video.currentTime = 0;
+      video.play().catch(() => {});
     } else {
-      // Pause video when transitioning to image slides to conserve GPU/memory resources
-      videoRef.current.pause();
+      video.pause();
     }
   }, [currentSlide]);
 
   return (
-    <div className="absolute inset-0 w-full h-full z-1 overflow-hidden bg-black">
+    <div ref={containerRef} className="absolute inset-0 w-full h-full z-1 overflow-hidden bg-black">
       {/* Slide 1: Image (shoe-2.jpg) - Focused on specific crop offset */}
       <div className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
         currentSlide === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'

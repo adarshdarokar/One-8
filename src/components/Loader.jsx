@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
+import { getPerfTier } from '../utils/perfTier.js';
 
 // Register the CustomEase plugin from GSAP for custom easing curves
 gsap.registerPlugin(CustomEase);
@@ -198,7 +199,7 @@ class LoaderParticle {
  * @param {number} sampleHeight - The target height for sampling coordinates
  * @returns {Array<{x:number, y:number, r:number, g:number, b:number, alpha:number}>} List of sampled points
  */
-function sampleLogo(img, sampleWidth, sampleHeight) {
+function sampleLogo(img, sampleWidth, sampleHeight, step = 2) {
   const offscreen = document.createElement('canvas');
   offscreen.width = sampleWidth;
   offscreen.height = sampleHeight;
@@ -211,7 +212,6 @@ function sampleLogo(img, sampleWidth, sampleHeight) {
   const data = imgData.data;
   
   const tempPoints = [];
-  const step = 2; // Higher-resolution sampling density for sharper particle letterforms
   
   for (let y = 0; y < sampleHeight; y += step) {
     for (let x = 0; x < sampleWidth; x += step) {
@@ -281,8 +281,12 @@ function Loader({ onStartTransition, onLoaded }) {
     /**
      * Recalculates canvas size and particle positions relative to viewport size.
      */
+    const perfTier = getPerfTier();
+    const maxDpr = perfTier === 'high' ? 2.5 : perfTier === 'mid' ? 1.5 : 1;
+    const sampleStep = perfTier === 'high' ? 2 : perfTier === 'mid' ? 3 : 4;
+
     function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       canvas.width = Math.floor(vw * dpr);
@@ -446,8 +450,7 @@ function Loader({ onStartTransition, onLoaded }) {
     function animate() {
       animationId = requestAnimationFrame(animate);
       
-      const now = Date.now();
-      const time = now * 0.001;
+      const time = performance.now() * 0.001;
       
       const t = timeState.time;
       let emergence = 0;
@@ -557,7 +560,7 @@ function Loader({ onStartTransition, onLoaded }) {
     // Set source for logo pixel extraction
     logoImg.src = '/assets/logo/one18.png';
     logoImg.onload = () => {
-      const points = sampleLogo(logoImg, 460, 172);
+      const points = sampleLogo(logoImg, 460, 172, sampleStep);
       particles = points.map(pt => {
         const p = new LoaderParticle(pt.x, pt.y, pt.r, pt.g, pt.b, pt.alpha);
         p.sourceX = pt.x;
@@ -573,6 +576,7 @@ function Loader({ onStartTransition, onLoaded }) {
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      tl.kill();
       if (animationId) {
         cancelAnimationFrame(animationId);
       }

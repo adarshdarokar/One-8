@@ -1125,7 +1125,6 @@ body.mobile-menu-open {
   align-items: center;
   justify-content: center;
   user-select: none;
-  touch-action: pan-y;
 }
 
 .wardrobe-bg {
@@ -3339,6 +3338,31 @@ body.mobile-menu-open {
   .mobile-nav-content {
     padding: 24px 14px;
   }
+}
+
+/* Performance: Skip offscreen layout/paint for below-the-fold sections */
+.collection-section,
+.cricket-section,
+.elevate-section,
+.campaign-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+/* Adaptive Performance: Simplify heavy filters/blurs on low-tier GPUs */
+[data-perf-tier="low"] .campaign-explore-btn,
+[data-perf-tier="low"] .wardrobe-nav-btn,
+[data-perf-tier="low"] .watermark {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-perf-tier="low"] .wardrobe-model-img {
+  filter: none;
+}
+
+[data-perf-tier="low"] .cricket-pastel-bg {
+  opacity: 0.55;
 }
 
 /* Accessibility: Clear keyboard focus indicator */
