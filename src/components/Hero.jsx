@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import HeroBackground from './HeroBackground.jsx';
 
 /**
@@ -14,6 +14,23 @@ import HeroBackground from './HeroBackground.jsx';
 function Hero({ isLoaded }) {
   // Current active slide index (0: Image 1, 1: Video, 2: Image 2)
   const [currentSlide, setCurrentSlide] = useState(0);
+  const touchStartX = useRef(0);
+  const touchStartY = useRef(0);
+
+  const handleTouchStart = useCallback((e) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  }, []);
+
+  const handleTouchEnd = useCallback((e) => {
+    const diffX = e.changedTouches[0].clientX - touchStartX.current;
+    const diffY = e.changedTouches[0].clientY - touchStartY.current;
+    if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.15) {
+      setCurrentSlide((prev) =>
+        diffX < 0 ? (prev + 1) % 3 : (prev - 1 + 3) % 3
+      );
+    }
+  }, []);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -31,7 +48,11 @@ function Hero({ isLoaded }) {
   }, [currentSlide, isLoaded]);
 
   return (
-    <section className="hero-section w-full relative overflow-hidden">
+    <section
+      className="hero-section w-full relative overflow-hidden"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       {/* Background slide images and video */}
       <HeroBackground isLoaded={isLoaded} currentSlide={currentSlide} />
 
