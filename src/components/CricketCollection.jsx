@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { CRICKET_SLIDES, WOMEN_CRICKET_SLIDES } from '../data/cricketCollectionData.js';
 import { useScrollReveal } from '../utils/scrollReveal.js';
 
@@ -16,6 +16,8 @@ function CricketCollection() {
   const sectionRef = useRef(null);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
+  const pointerDragging = useRef(false);
+  const wheelLock = useRef(null);
 
   useScrollReveal(
     sectionRef,
@@ -25,7 +27,7 @@ function CricketCollection() {
 
   const slides = activeTab === 'men' ? CRICKET_SLIDES : WOMEN_CRICKET_SLIDES;
   const totalSlides = slides.length;
-  const currentSlide = slideByTab[activeTab] ?? 0;
+  const currentSlide = Math.min(slideByTab[activeTab] ?? 0, Math.max(0, totalSlides - 1));
 
   const setCurrentSlide = useCallback(
     (indexOrUpdater) => {
@@ -33,10 +35,12 @@ function CricketCollection() {
         const cur = prev[activeTab] ?? 0;
         const nextVal =
           typeof indexOrUpdater === 'function' ? indexOrUpdater(cur) : indexOrUpdater;
-        return { ...prev, [activeTab]: nextVal };
+        const clamped = Math.max(0, Math.min(totalSlides - 1, nextVal));
+        if (clamped === cur) return prev;
+        return { ...prev, [activeTab]: clamped };
       });
     },
-    [activeTab]
+    [activeTab, totalSlides]
   );
 
   const goToPrev = useCallback(() => {
@@ -59,22 +63,82 @@ function CricketCollection() {
     setNotified((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
 
+  // Only swipe between Slides (Shoes/Clothing) on desktop where cards aren't natively horizontally scrollable
+  const isDesktopGrid = () => typeof window !== 'undefined' && window.innerWidth >= 1024;
+
   const handleTouchStart = useCallback((e) => {
+    if (!isDesktopGrid()) return;
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
   }, []);
 
   const handleTouchEnd = useCallback(
     (e) => {
+      if (!isDesktopGrid()) return;
       const diffX = e.changedTouches[0].clientX - touchStartX.current;
       const diffY = e.changedTouches[0].clientY - touchStartY.current;
-      if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+      if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY) * 1.15) {
         if (diffX < 0) goToNext();
         else goToPrev();
       }
     },
     [goToNext, goToPrev]
   );
+
+  const handlePointerDown = useCallback((e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !isDesktopGrid()) return;
+    if (e.target.closest('button, a')) return;
+    pointerDragging.current = true;
+    touchStartX.current = e.clientX;
+    touchStartY.current = e.clientY;
+  }, []);
+
+  const handlePointerUp = useCallback(
+    (e) => {
+      if (!pointerDragging.current) return;
+      pointerDragging.current = false;
+      const diffX = e.clientX - touchStartX.current;
+      const diffY = e.clientY - touchStartY.current;
+      if (Math.abs(diffX) > 55 && Math.abs(diffX) > Math.abs(diffY) * 1.15) {
+        if (diffX < 0) goToNext();
+        else goToPrev();
+      }
+    },
+    [goToNext, goToPrev]
+  );
+
+  const handleWheel = useCallback(
+    (e) => {
+      if (!isDesktopGrid() || wheelLock.current) return;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      if (absX > 26 && absX > absY) {
+        if (e.deltaX > 0) goToNext();
+        else goToPrev();
+        wheelLock.current = setTimeout(() => {
+          wheelLock.current = null;
+        }, 480);
+      }
+    },
+    [goToNext, goToPrev]
+  );
+
+  const handleCarouselKeyDown = useCallback(
+    (e) => {
+      if (e.key === 'ArrowRight') {
+        goToNext();
+      } else if (e.key === 'ArrowLeft') {
+        goToPrev();
+      }
+    },
+    [goToNext, goToPrev]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (wheelLock.current) clearTimeout(wheelLock.current);
+    };
+  }, []);
 
   return (
     <section
@@ -178,8 +242,16 @@ function CricketCollection() {
         <div
           key={activeTab}
           className="cricket-carousel-viewport cricket-tab-panel"
+          tabIndex={0}
+          role="region"
+          aria-label={`${activeTab === 'men' ? 'Men' : 'Women'} Cricket Collection Carousel`}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={() => { pointerDragging.current = false; }}
+          onWheel={handleWheel}
+          onKeyDown={handleCarouselKeyDown}
         >
           <div
             className="cricket-carousel-track"
@@ -240,7 +312,7 @@ function CricketCollection() {
                             alt={product.alt}
                             className="cricket-card-img"
                             loading={currentSlide === slideIdx ? 'eager' : 'lazy'}
-                            decoding={currentSlide === slideIdx ? 'sync' : 'async'}
+                            decoding="async"
                             draggable={false}
                           />
                         </div>

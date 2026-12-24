@@ -51,6 +51,7 @@ const MODELS = [
  */
 function WardrobeSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const currentIndexRef = useRef(0);
   const isAnimating = useRef(false);
   const modelRefs = useRef([]);
   const sectionRef = useRef(null);
@@ -66,12 +67,19 @@ function WardrobeSection() {
     start: 'top 90%',
   });
 
-  // Initialize GSAP centering on all model elements with context cleanup
+  // Initialize GSAP centering & strict visibility on all model elements with context cleanup
   useEffect(() => {
     const ctx = gsap.context(() => {
-      modelRefs.current.forEach((el) => {
+      modelRefs.current.forEach((el, idx) => {
         if (el) {
-          gsap.set(el, { xPercent: -50, x: 0 });
+          gsap.set(el, {
+            xPercent: -50,
+            x: 0,
+            scale: 1,
+            opacity: idx === currentIndexRef.current ? 1 : 0,
+            visibility: idx === currentIndexRef.current ? 'visible' : 'hidden',
+            force3D: true,
+          });
         }
       });
     }, sectionRef);
@@ -81,81 +89,92 @@ function WardrobeSection() {
 
   /**
    * Seamless infinite horizontal navigation in both directions using GSAP.
+   * Uses currentIndexRef to stay StrictMode-safe and prevent double-tweens/ghosting.
    * @param {'next' | 'prev'} direction
    */
   const navigate = useCallback((direction) => {
     if (isAnimating.current) return;
+
+    const prevIndex = currentIndexRef.current;
+    const nextIndex = direction === 'next'
+      ? (prevIndex + 1) % MODELS.length
+      : (prevIndex - 1 + MODELS.length) % MODELS.length;
+
+    const currentEl = modelRefs.current[prevIndex];
+    const nextEl = modelRefs.current[nextIndex];
+
+    if (!currentEl || !nextEl) {
+      currentIndexRef.current = nextIndex;
+      setCurrentIndex(nextIndex);
+      return;
+    }
+
     isAnimating.current = true;
+    currentIndexRef.current = nextIndex;
+    setCurrentIndex(nextIndex);
 
-    setCurrentIndex((prevIndex) => {
-      const nextIndex = direction === 'next'
-        ? (prevIndex + 1) % MODELS.length
-        : (prevIndex - 1 + MODELS.length) % MODELS.length;
+    const outgoingX = direction === 'next' ? -48 : 48;
+    const incomingX = direction === 'next' ? 48 : -48;
 
-      const currentEl = modelRefs.current[prevIndex];
-      const nextEl = modelRefs.current[nextIndex];
+    // Kill any in-flight tweens on all model layers to prevent ghosting
+    gsap.killTweensOf(modelRefs.current.filter(Boolean));
 
-      if (!currentEl || !nextEl) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animDuration = prefersReducedMotion ? 0 : 0.5;
+
+    if (prefersReducedMotion) {
+      gsap.set(currentEl, { visibility: 'hidden', opacity: 0, xPercent: -50, x: 0, scale: 1 });
+      gsap.set(nextEl, { visibility: 'visible', opacity: 1, xPercent: -50, x: 0, scale: 1 });
+      isAnimating.current = false;
+      return;
+    }
+
+    // Set up incoming element before animation, preserving exact horizontal center
+    gsap.set(nextEl, {
+      xPercent: -50,
+      x: incomingX,
+      opacity: 0,
+      visibility: 'visible',
+      scale: 0.985,
+      force3D: true,
+    });
+
+    // Animate current element exiting horizontally
+    gsap.to(currentEl, {
+      xPercent: -50,
+      x: outgoingX,
+      opacity: 0,
+      scale: 0.985,
+      duration: animDuration * 0.85,
+      ease: 'power2.inOut',
+      force3D: true,
+      overwrite: 'auto',
+      onComplete: () => {
+        gsap.set(currentEl, { visibility: 'hidden', xPercent: -50, x: 0, scale: 1 });
+      },
+    });
+
+    // Animate next element entering horizontally to exact center
+    gsap.to(nextEl, {
+      xPercent: -50,
+      x: 0,
+      opacity: 1,
+      scale: 1,
+      duration: animDuration,
+      ease: 'power3.out',
+      force3D: true,
+      overwrite: 'auto',
+      onComplete: () => {
         isAnimating.current = false;
-        return nextIndex;
-      }
-
-      const outgoingX = direction === 'next' ? -48 : 48;
-      const incomingX = direction === 'next' ? 48 : -48;
-
-      // Kill any in-flight tweens on these elements
-      gsap.killTweensOf([currentEl, nextEl]);
-
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const animDuration = prefersReducedMotion ? 0 : 0.52;
-
-      // Set up incoming element before animation, preserving horizontal center
-      gsap.set(nextEl, {
-        xPercent: -50,
-        x: prefersReducedMotion ? 0 : incomingX,
-        opacity: prefersReducedMotion ? 1 : 0,
-        visibility: 'visible',
-        scale: prefersReducedMotion ? 1 : 0.985,
-        force3D: true
-      });
-
-      // Animate current element exiting horizontally
-      gsap.to(currentEl, {
-        xPercent: -50,
-        x: prefersReducedMotion ? 0 : outgoingX,
-        opacity: 0,
-        scale: prefersReducedMotion ? 1 : 0.985,
-        duration: animDuration * 0.85,
-        ease: 'power2.inOut',
-        force3D: true,
-        overwrite: 'auto',
-        onComplete: () => {
-          gsap.set(currentEl, { visibility: 'hidden', xPercent: -50, x: 0, scale: 1 });
-        }
-      });
-
-      // Animate next element entering horizontally to exact center
-      gsap.to(nextEl, {
-        xPercent: -50,
-        x: 0,
-        opacity: 1,
-        scale: 1,
-        duration: animDuration,
-        ease: 'power3.out',
-        force3D: true,
-        overwrite: 'auto',
-        onComplete: () => {
-          isAnimating.current = false;
-        }
-      });
-
-      return nextIndex;
+      },
     });
   }, []);
 
   // Keyboard navigation (ArrowLeft / ArrowRight) when wardrobe section is in viewport
   useEffect(() => {
     const handleKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
       if (!sectionRef.current) return;
       const rect = sectionRef.current.getBoundingClientRect();
       const inView = rect.top < window.innerHeight && rect.bottom > 0;
