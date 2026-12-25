@@ -21,6 +21,7 @@ function Hero({ isLoaded }) {
   const touchStartY = useRef(0);
   const ctaRef = useRef(null);
   const emailInputRef = useRef(null);
+  const hasTransitionedRef = useRef(false);
   const isSonicActive = currentSlide === 0;
 
   const handleTouchStart = useCallback((e) => {
@@ -40,14 +41,20 @@ function Hero({ isLoaded }) {
     }
   }, [notifyOpen]);
 
-  // Synchronize slide rotation timer (pause while Notify Me signup is open)
+  // Autoplay: keep every slide fully visible for 4 seconds, excluding the 700ms transition duration
   useEffect(() => {
     if (!isLoaded || notifyOpen) return;
 
-    const duration = currentSlide === 1 ? 4000 : 2000;
+    const HOLD_DURATION_MS = 4000;
+    const TRANSITION_DURATION_MS = 700;
+    const delay = hasTransitionedRef.current
+      ? TRANSITION_DURATION_MS + HOLD_DURATION_MS
+      : HOLD_DURATION_MS;
+
     const timer = setTimeout(() => {
+      hasTransitionedRef.current = true;
       setCurrentSlide((prev) => (prev + 1) % 3);
-    }, duration);
+    }, delay);
 
     return () => clearTimeout(timer);
   }, [currentSlide, isLoaded, notifyOpen]);
