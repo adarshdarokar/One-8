@@ -57,7 +57,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
 
   return (
     <div ref={containerRef} className="hero-media-root absolute inset-0 w-full h-full z-1 overflow-hidden bg-black">
-      {/* Slide 1: Image (shoe-2.jpg, 1672x941) */}
+      {/* Slide 1: Sonic Leap Product Banner (sonic.png) */}
       <div
         className={`hero-slide-layer absolute inset-0 transition-opacity duration-700 ease-in-out ${
           currentSlide === 0 ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
@@ -65,9 +65,9 @@ function HeroBackground({ isLoaded, currentSlide }) {
         aria-hidden={currentSlide !== 0}
       >
         <img
-          src="/assets/Hero-Images/shoe-2.jpg"
+          src="/assets/Hero-Images/sonic.png"
           className="hero-media-img hero-media-slide-0"
-          alt="Chrome-Fusion Core"
+          alt="ONE8 Sonic Leap with Breathable Mesh, Cushioned Collar, Impact Midsole, and SonicGrip"
           decoding="async"
           fetchPriority="high"
         />
@@ -109,8 +109,12 @@ function HeroBackground({ isLoaded, currentSlide }) {
         />
       </div>
 
-      {/* Uniform Dark Scrim for Navbar & Pagination Legibility */}
-      <div className="absolute inset-0 bg-black/25 z-20 pointer-events-none"></div>
+      {/* Uniform Dark Scrim for Navbar & Pagination Legibility (softened on Sonic Leap slide) */}
+      <div
+        className={`absolute inset-0 z-20 pointer-events-none transition-opacity duration-700 ${
+          currentSlide === 0 ? 'bg-black/5 opacity-100' : 'bg-black/25 opacity-100'
+        }`}
+      ></div>
     </div>
   );
 }

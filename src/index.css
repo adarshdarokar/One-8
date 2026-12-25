@@ -972,7 +972,9 @@ body.mobile-menu-open {
 }
 
 .hero-media-slide-0 {
-  object-position: 72% 15%;
+  object-fit: contain;
+  object-position: center center;
+  background: linear-gradient(108deg, #690300 0%, #a50f00 24%, #260300 58%, #040100 100%);
 }
 
 .hero-media-slide-1 {
@@ -994,7 +996,9 @@ body.mobile-menu-open {
   }
 
   .hero-media-slide-0 {
-    object-position: 56% 18%;
+    object-fit: contain;
+    object-position: center center;
+    background-color: #090302;
   }
 
   .hero-media-slide-1 {
@@ -1041,6 +1045,272 @@ body.mobile-menu-open {
   z-index: 40;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* ==========================================================================
+   SONIC LEAP HERO CTA OVERLAY (SLIDE 0 ONLY)
+   ========================================================================== */
+
+.sonic-cta-group {
+  position: absolute;
+  left: clamp(16px, 3.8vw, 56px);
+  bottom: max(36px, env(safe-area-inset-bottom, 36px));
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 12px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.sonic-cta-group.is-active {
+  pointer-events: auto;
+}
+
+.sonic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: clamp(36px, 3vw, 42px);
+  padding: 0 clamp(14px, 1.5vw, 22px);
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-size: clamp(11.5px, 0.92vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sonic-btn:active {
+  transform: scale(0.96);
+}
+
+.sonic-btn--notify {
+  background-color: #ffffff;
+  color: #0a0a0a;
+  border: 1px solid #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+.sonic-btn--notify:hover,
+.sonic-btn--notify:focus-visible {
+  background-color: #f0f0f0;
+  border-color: #f0f0f0;
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+}
+
+.sonic-btn--notify:hover .sonic-btn-bell,
+.sonic-btn--notify:focus-visible .sonic-btn-bell {
+  animation: sonicBellRing 0.55s ease-in-out;
+}
+
+@keyframes sonicBellRing {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-14deg); }
+  45% { transform: rotate(12deg); }
+  70% { transform: rotate(-8deg); }
+  85% { transform: rotate(5deg); }
+}
+
+.sonic-btn-bell {
+  transform-origin: 50% 18%;
+  flex-shrink: 0;
+}
+
+.sonic-btn--explore {
+  background-color: rgba(10, 4, 3, 0.22);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.sonic-btn--explore:hover,
+.sonic-btn--explore:focus-visible {
+  background-color: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+  transform: translate3d(0, -1px, 0);
+}
+
+.sonic-btn-arrow {
+  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sonic-btn--explore:hover .sonic-btn-arrow,
+.sonic-btn--explore:focus-visible .sonic-btn-arrow {
+  transform: translate3d(4px, 0, 0);
+}
+
+/* Accessible Notify Me Dialog */
+.sonic-notify-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sonic-notify-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: #111111;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 26px 24px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.sonic-notify-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sonic-notify-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sonic-notify-title {
+  font-family: var(--font-luxury);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+
+.sonic-notify-desc {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.74);
+  margin: 0 0 16px;
+  line-height: 1.45;
+}
+
+.sonic-notify-form {
+  display: flex;
+  gap: 8px;
+}
+
+.sonic-notify-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.sonic-notify-input:focus {
+  outline: none;
+  border-color: #ffffff;
+}
+
+.sonic-notify-submit {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0a0a0a;
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sonic-notify-submit:hover {
+  background: #e6e6e6;
+}
+
+.sonic-notify-error {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #ff8a8a;
+}
+
+.sonic-notify-notice {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #f4d3b8;
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .sonic-cta-group {
+    left: max(12px, env(safe-area-inset-left, 12px));
+    bottom: max(54px, calc(env(safe-area-inset-bottom, 12px) + 46px));
+    gap: 8px;
+  }
+
+  .sonic-btn {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 10.5px;
+    gap: 5px;
+  }
+
+  .sonic-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .sonic-cta-group {
+    left: 10px;
+    bottom: 52px;
+    gap: 6px;
+  }
+
+  .sonic-btn {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 9.5px;
+    gap: 4px;
+  }
+
+  .sonic-btn svg {
+    width: 11px;
+    height: 11px;
+  }
 }
 
 @media (max-width: 640px) {
