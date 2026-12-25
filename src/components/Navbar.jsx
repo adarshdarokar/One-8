@@ -354,8 +354,8 @@ function Navbar({ isLoaded }) {
           {/* Standalone Outline Wishlist Icon */}
           <button type="button" className="nav-btn-icon" aria-label="Wishlist">
             <svg
-              width="29"
-              height="29"
+              width="32"
+              height="32"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
