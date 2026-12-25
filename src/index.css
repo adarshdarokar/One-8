@@ -972,9 +972,11 @@ body.mobile-menu-open {
 }
 
 .hero-media-slide-0 {
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   object-position: center center;
-  background: linear-gradient(108deg, #690300 0%, #a50f00 24%, #260300 58%, #040100 100%);
+  background: transparent;
 }
 
 .hero-media-slide-1 {
@@ -996,9 +998,9 @@ body.mobile-menu-open {
   }
 
   .hero-media-slide-0 {
-    object-fit: contain;
+    object-fit: cover;
     object-position: center center;
-    background-color: #090302;
+    background: transparent;
   }
 
   .hero-media-slide-1 {
@@ -1117,11 +1119,27 @@ body.mobile-menu-open {
 }
 
 @keyframes sonicBellRing {
-  0%, 100% { transform: rotate(0deg); }
-  20% { transform: rotate(-14deg); }
-  45% { transform: rotate(12deg); }
-  70% { transform: rotate(-8deg); }
-  85% { transform: rotate(5deg); }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  20% {
+    transform: rotate(-14deg);
+  }
+
+  45% {
+    transform: rotate(12deg);
+  }
+
+  70% {
+    transform: rotate(-8deg);
+  }
+
+  85% {
+    transform: rotate(5deg);
+  }
 }
 
 .sonic-btn-bell {
@@ -1512,12 +1530,10 @@ body.mobile-menu-open {
   width: clamp(95px, 11vw, 165px);
   height: clamp(12px, 1.5vw, 22px);
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(0, 0, 0, 0.68) 0%,
-    rgba(0, 0, 0, 0.3) 48%,
-    rgba(0, 0, 0, 0) 76%
-  );
+  background: radial-gradient(ellipse at center,
+      rgba(0, 0, 0, 0.68) 0%,
+      rgba(0, 0, 0, 0.3) 48%,
+      rgba(0, 0, 0, 0) 76%);
   filter: blur(4px);
   pointer-events: none;
   z-index: 1;
@@ -2123,6 +2139,7 @@ body.mobile-menu-open {
     opacity: 0;
     transform: translate3d(0, 8px, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -3114,12 +3131,10 @@ body.mobile-menu-open {
 .campaign-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(8, 9, 11, 0.72) 0%,
-    rgba(8, 9, 11, 0.28) 38%,
-    rgba(8, 9, 11, 0) 68%
-  );
+  background: linear-gradient(to top,
+      rgba(8, 9, 11, 0.72) 0%,
+      rgba(8, 9, 11, 0.28) 38%,
+      rgba(8, 9, 11, 0) 68%);
   pointer-events: none;
 }
 
