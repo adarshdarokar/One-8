@@ -204,11 +204,9 @@ function Navbar({ isLoaded }) {
 
   return (
     <header
-      className={`navbar ${isLoaded ? 'visible' : ''} ${
-        isWhiteState ? 'nav-white' : ''
-      } ${menuOpen ? 'menu-open' : ''} ${scrolled ? 'scrolled' : ''} ${
-        mobileMenuOpen ? 'mobile-menu-active' : ''
-      }`}
+      className={`navbar ${isLoaded ? 'visible' : ''} ${isWhiteState ? 'nav-white' : ''
+        } ${menuOpen ? 'menu-open' : ''} ${scrolled ? 'scrolled' : ''} ${mobileMenuOpen ? 'mobile-menu-active' : ''
+        }`}
       onMouseEnter={handleHeaderEnter}
       onMouseLeave={handleHeaderLeave}
     >
@@ -288,12 +286,12 @@ function Navbar({ isLoaded }) {
           >
             <svg
               className="nav-search-icon"
-              width="16"
-              height="16"
+              width="22"
+              height="22"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.9"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -318,9 +316,8 @@ function Navbar({ isLoaded }) {
                 aria-label="Search for products"
               />
               <span
-                className={`nav-search-placeholder${
-                  searchQuery || searchFocused ? ' is-hidden' : ''
-                }`}
+                className={`nav-search-placeholder${searchQuery || searchFocused ? ' is-hidden' : ''
+                  }`}
                 aria-hidden="true"
               >
                 Search for&nbsp;
@@ -354,12 +351,12 @@ function Navbar({ isLoaded }) {
           {/* Standalone Outline Wishlist Icon */}
           <button type="button" className="nav-btn-icon" aria-label="Wishlist">
             <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
+              width="29"
+              height="29"
+              viewBox="1 2 22 20.5"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.55"
+              strokeWidth="1.45"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
