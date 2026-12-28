@@ -31,6 +31,7 @@ function Navbar({ isLoaded }) {
 
   const closeTimeout = useRef(null);
   const scrollFrame = useRef(null);
+  const headerRef = useRef(null);
   const searchInputRef = useRef(null);
   const typedKeywordRef = useRef(null);
   const typingTimelineRef = useRef(null);
@@ -202,8 +203,25 @@ function Navbar({ isLoaded }) {
     }
   }, []);
 
+  // Restore transparent navbar on touch tap outside header (mobile equivalent of mouseleave)
+  useEffect(() => {
+    if (!navHovered) return;
+    const handleOutsidePointer = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        clearTimeout(closeTimeout.current);
+        setHoveredNav(null);
+        setNavHovered(false);
+        setMenuOpen(false);
+        setActiveMenu(null);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsidePointer, { passive: true });
+    return () => document.removeEventListener('pointerdown', handleOutsidePointer);
+  }, [navHovered]);
+
   return (
     <header
+      ref={headerRef}
       className={`navbar ${isLoaded ? 'visible' : ''} ${isWhiteState ? 'nav-white' : ''
         } ${menuOpen ? 'menu-open' : ''} ${scrolled ? 'scrolled' : ''} ${mobileMenuOpen ? 'mobile-menu-active' : ''
         }`}

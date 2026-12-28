@@ -3608,7 +3608,11 @@ body.mobile-menu-open {
 
 /* Tablet Portrait & Mobile (<=768px): Balanced 2-1-2 CSS Grid Navbar */
 @media (max-width: 768px) {
-  .navbar {
+  .navbar,
+  .navbar.nav-white,
+  .navbar.menu-open,
+  .navbar.scrolled {
+    top: 0;
     height: calc(68px + env(safe-area-inset-top, 0px));
     padding-top: env(safe-area-inset-top, 0px);
   }
@@ -3762,8 +3766,13 @@ body.mobile-menu-open {
 
 /* Small Mobile (<=480px) */
 @media (max-width: 480px) {
-  .navbar {
+  .navbar,
+  .navbar.nav-white,
+  .navbar.menu-open,
+  .navbar.scrolled {
+    top: 0;
     height: calc(60px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
   }
 
   .nav-container {
