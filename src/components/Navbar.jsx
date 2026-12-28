@@ -226,6 +226,28 @@ function Navbar({ isLoaded }) {
             <span className="hamburger-line"></span>
           </button>
 
+          {/* Standalone Search Icon Button (mobile 2-1-2 left slot & compact viewports <= 960px) */}
+          <button
+            type="button"
+            className="nav-btn-icon nav-search-compact-btn"
+            aria-label="Search"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+
           {/* Desktop Navigation */}
           <nav className="nav-desktop-links" aria-label="Primary Navigation">
             {NAV_ITEMS.map((item) => {
@@ -326,30 +348,8 @@ function Navbar({ isLoaded }) {
             </div>
           </div>
 
-          {/* Standalone Search Icon Button (compact viewports <= 960px) */}
-          <button
-            type="button"
-            className="nav-btn-icon nav-search-compact-btn"
-            aria-label="Search"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </button>
-
           {/* Standalone Outline Wishlist Icon */}
-          <button type="button" className="nav-btn-icon" aria-label="Wishlist">
+          <button type="button" className="nav-btn-icon nav-action-wishlist-btn" aria-label="Wishlist">
             <svg
               width="29"
               height="29"
@@ -365,8 +365,8 @@ function Navbar({ isLoaded }) {
             </svg>
           </button>
 
-          {/* Standalone Lightning User Icon (preserves golden lightning on both dark & white navbars) */}
-          <button type="button" className="nav-btn-icon" aria-label="Account">
+          {/* Standalone Lightning User Icon (desktop only; moved into drawer on mobile) */}
+          <button type="button" className="nav-btn-icon nav-action-user-btn" aria-label="Account">
             <img
               src={
                 isWhiteState
@@ -430,8 +430,26 @@ function Navbar({ isLoaded }) {
           <div className="mobile-nav-divider"></div>
 
           <div className="mobile-nav-extra">
+            <a
+              href="#"
+              className="mobile-extra-link mobile-account-link"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+              }}
+            >
+              <img
+                src="/assets/logo/Lightning User Icon.png"
+                alt=""
+                className="mobile-account-icon"
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                aria-hidden="true"
+              />
+              <span>My Account</span>
+            </a>
             {[
-              'My Account',
               'Wishlist',
               'Return & Exchange Portal',
             ].map((label) => (
