@@ -96,6 +96,9 @@ function Hero({ isLoaded }) {
         },
       });
     }
+    return () => {
+      gsap.killTweensOf(el);
+    };
   }, [isSonicActive, isLoaded]);
 
   // Focus email input when Notify Me dialog opens; close on Escape

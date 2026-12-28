@@ -1035,23 +1035,21 @@ body.mobile-menu-open {
   }
 }
 
-/* Hero Pagination Indicators */
+/* Hero Pagination Indicators (no backdrop-filter blur over playing video for max FPS) */
 .hero-pagination {
   position: absolute;
   bottom: max(36px, env(safe-area-inset-bottom, 36px));
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(18, 18, 18, 0.36);
   padding: 10px 20px;
   border-radius: 9999px;
   display: flex;
   align-items: center;
   gap: 14px;
   z-index: 40;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.24);
 }
 
 /* ==========================================================================
@@ -1069,7 +1067,6 @@ body.mobile-menu-open {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .sonic-cta-group.is-active {
@@ -1519,7 +1516,6 @@ body.mobile-menu-open {
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  will-change: transform, opacity;
 }
 
 .wardrobe-model-item.active {
@@ -2155,7 +2151,6 @@ body.mobile-menu-open {
   display: flex;
   width: 200%;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .cricket-slide {
@@ -2269,6 +2264,9 @@ body.mobile-menu-open {
   height: 100%;
   pointer-events: none;
   z-index: 0;
+  background:
+    radial-gradient(ellipse 46% 52% at 48% 4%, rgba(235, 224, 214, 0.72) 0%, rgba(235, 224, 214, 0) 74%),
+    radial-gradient(ellipse 44% 58% at 88% 92%, rgba(238, 227, 218, 0.7) 0%, rgba(238, 227, 218, 0) 72%);
 }
 
 .cricket-section--men-shoes .cricket-inner {
@@ -2956,11 +2954,11 @@ body.mobile-menu-open {
   object-fit: cover;
   display: block;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .elevate-card:hover .elevate-card-img,
 .elevate-card:focus-visible .elevate-card-img {
+  will-change: transform;
   transform: scale(1.045);
 }
 

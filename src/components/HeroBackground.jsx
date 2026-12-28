@@ -9,18 +9,23 @@ function HeroBackground({ isLoaded, currentSlide }) {
   const videoRef = useRef(null);
   const containerRef = useRef(null);
   const isInViewRef = useRef(true);
+  const currentSlideRef = useRef(currentSlide);
   const videoSrc = window.preloadedVideoUrl || '/assets/video/One8.mp4';
 
-  // Pause video when scrolled offscreen or when browser tab becomes inactive
+  currentSlideRef.current = currentSlide;
+
+  // Single persistent IntersectionObserver + visibilitychange listener (no teardown per slide)
   useEffect(() => {
     const video = videoRef.current;
     const container = containerRef.current;
     if (!video || !container) return;
 
     const syncPlayback = () => {
-      if (currentSlide === 1 && isInViewRef.current && !document.hidden) {
-        video.play().catch(() => {});
-      } else {
+      if (currentSlideRef.current === 1 && isInViewRef.current && !document.hidden) {
+        if (video.paused) {
+          video.play().catch(() => {});
+        }
+      } else if (!video.paused) {
         video.pause();
       }
     };
@@ -34,26 +39,41 @@ function HeroBackground({ isLoaded, currentSlide }) {
     );
     observer.observe(container);
 
-    const handleVisibility = () => syncPlayback();
-    document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('visibilitychange', syncPlayback);
 
     return () => {
       observer.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('visibilitychange', syncPlayback);
+      if (!video.paused) video.pause();
     };
-  }, [currentSlide]);
+  }, []);
 
-  // Synchronize video playback state with active slide
+  // Synchronize playback & pre-warm only when entering/leaving the video slide
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
     if (currentSlide === 1 && isInViewRef.current && !document.hidden) {
-      video.currentTime = 0;
-      video.play().catch(() => {});
-    } else {
+      // Avoid expensive seek right during transition unless near end/stale
+      if (video.ended || video.currentTime > 0.5) {
+        try { video.currentTime = 0; } catch {}
+      }
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
+    } else if (!video.paused) {
       video.pause();
     }
   }, [currentSlide]);
+
+  // Preload upcoming slide video buffer once loader finishes (only during Slide 0)
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!isLoaded || !video || currentSlide !== 0) return;
+    if (video.readyState < 2) {
+      video.preload = 'auto';
+    }
+  }, [isLoaded, currentSlide]);
 
   return (
     <div ref={containerRef} className="hero-media-root absolute inset-0 w-full h-full z-1 overflow-hidden bg-black">
@@ -105,7 +125,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
           className="hero-media-img hero-media-slide-2"
           alt="Nitro-Run Silencer"
           decoding="async"
-          loading="lazy"
+          loading={currentSlide >= 1 ? 'eager' : 'lazy'}
         />
       </div>
 

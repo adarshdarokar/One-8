@@ -146,30 +146,7 @@ function CricketCollection() {
       className="cricket-section cricket-section--men-shoes"
       aria-labelledby="cricket-heading"
     >
-      <svg
-          className="cricket-pastel-bg"
-          viewBox="0 0 1440 720"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <filter id="cricket-pastel-blur" x="-10%" y="-10%" width="120%" height="120%">
-              <feGaussianBlur stdDeviation="28" />
-            </filter>
-          </defs>
-          <g filter="url(#cricket-pastel-blur)">
-            <path
-              d="M360,-30 L1080,-30 C920,160 720,250 440,210 C320,192 260,90 360,-30 Z"
-              fill="#efe6df"
-              opacity="0.72"
-            />
-            <path
-              d="M920,750 C1020,520 1200,370 1480,310 L1480,750 Z"
-              fill="#f1e8e2"
-              opacity="0.7"
-            />
-          </g>
-        </svg>
+      <div className="cricket-pastel-bg" aria-hidden="true" />
       <div className="cricket-inner">
         {/* Section Header */}
         <div className="cricket-header">
