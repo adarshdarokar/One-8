@@ -32,6 +32,7 @@ function Navbar({ isLoaded }) {
   const closeTimeout = useRef(null);
   const scrollFrame = useRef(null);
   const headerRef = useRef(null);
+  const drawerRef = useRef(null);
   const searchInputRef = useRef(null);
   const typedKeywordRef = useRef(null);
   const typingTimelineRef = useRef(null);
@@ -202,6 +203,53 @@ function Navbar({ isLoaded }) {
       typingTimelineRef.current?.play();
     }
   }, []);
+
+  // GSAP smooth staggered entrance when mobile navigation drawer opens
+  useEffect(() => {
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const items = drawer.querySelectorAll('.mobile-nav-item, .mobile-nav-divider, .mobile-extra-link');
+    gsap.killTweensOf([drawer, ...items]);
+
+    if (mobileMenuOpen) {
+      if (prefersReducedMotion) {
+        gsap.set(drawer, { opacity: 1, y: 0, pointerEvents: 'auto' });
+        gsap.set(items, { opacity: 1, y: 0 });
+      } else {
+        gsap.fromTo(
+          drawer,
+          { opacity: 0, y: -12 },
+          { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out', force3D: true }
+        );
+        gsap.fromTo(
+          items,
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.36,
+            stagger: 0.045,
+            delay: 0.06,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
+    } else if (!prefersReducedMotion) {
+      gsap.to(drawer, {
+        opacity: 0,
+        y: -10,
+        duration: 0.22,
+        ease: 'power2.inOut',
+        force3D: true,
+      });
+    } else {
+      gsap.set(drawer, { opacity: 0, y: 0 });
+    }
+  }, [mobileMenuOpen]);
 
   // Restore transparent navbar on touch tap outside header (mobile equivalent of mouseleave)
   useEffect(() => {
@@ -424,12 +472,13 @@ function Navbar({ isLoaded }) {
 
       {/* Mobile Drawer */}
       <div
+        ref={drawerRef}
         id="mobile-navigation"
         className={`mobile-nav-drawer ${mobileMenuOpen ? 'open' : ''}`}
         aria-hidden={!mobileMenuOpen}
       >
         <div className="mobile-nav-content">
-          <nav className="mobile-nav-list">
+          <nav className="mobile-nav-list" aria-label="Mobile Navigation">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}
@@ -440,7 +489,23 @@ function Navbar({ isLoaded }) {
                   setMobileMenuOpen(false);
                 }}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.hasMenu && (
+                  <svg
+                    className="mobile-nav-chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                )}
               </a>
             ))}
           </nav>
@@ -457,10 +522,10 @@ function Navbar({ isLoaded }) {
               }}
             >
               <img
-                src="/assets/logo/Lightning User Icon.png"
+                src="/assets/logo/Lightning User Icon dark.png"
                 alt=""
                 className="mobile-account-icon"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 draggable={false}
                 aria-hidden="true"
