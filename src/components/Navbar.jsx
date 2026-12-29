@@ -204,7 +204,7 @@ function Navbar({ isLoaded }) {
     }
   }, []);
 
-  // GSAP smooth staggered entrance when mobile navigation drawer opens
+  // GSAP smooth left-side slide-in/out & staggered menu-item animations
   useEffect(() => {
     const drawer = drawerRef.current;
     if (!drawer) return;
@@ -215,39 +215,42 @@ function Navbar({ isLoaded }) {
 
     if (mobileMenuOpen) {
       if (prefersReducedMotion) {
-        gsap.set(drawer, { opacity: 1, y: 0, pointerEvents: 'auto' });
-        gsap.set(items, { opacity: 1, y: 0 });
+        gsap.set(drawer, { xPercent: 0, opacity: 1, visibility: 'visible', pointerEvents: 'auto' });
+        gsap.set(items, { opacity: 1, x: 0 });
       } else {
+        gsap.set(drawer, { visibility: 'visible', opacity: 1, pointerEvents: 'auto' });
         gsap.fromTo(
           drawer,
-          { opacity: 0, y: -12 },
-          { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out', force3D: true }
+          { xPercent: -100 },
+          { xPercent: 0, duration: 0.38, ease: 'power3.out', force3D: true }
         );
         gsap.fromTo(
           items,
-          { opacity: 0, y: 12 },
+          { opacity: 0, x: -12 },
           {
             opacity: 1,
-            y: 0,
-            duration: 0.36,
-            stagger: 0.045,
-            delay: 0.06,
+            x: 0,
+            duration: 0.34,
+            stagger: 0.04,
+            delay: 0.08,
             ease: 'power3.out',
             force3D: true,
             clearProps: 'transform,opacity',
           }
         );
       }
-    } else if (!prefersReducedMotion) {
+    } else if (prefersReducedMotion) {
+      gsap.set(drawer, { xPercent: -100, visibility: 'hidden', pointerEvents: 'none' });
+    } else {
       gsap.to(drawer, {
-        opacity: 0,
-        y: -10,
-        duration: 0.22,
+        xPercent: -100,
+        duration: 0.28,
         ease: 'power2.inOut',
         force3D: true,
+        onComplete: () => {
+          gsap.set(drawer, { visibility: 'hidden', pointerEvents: 'none' });
+        },
       });
-    } else {
-      gsap.set(drawer, { opacity: 0, y: 0 });
     }
   }, [mobileMenuOpen]);
 
@@ -470,13 +473,48 @@ function Navbar({ isLoaded }) {
         aria-hidden="true"
       />
 
-      {/* Mobile Drawer */}
+      {/* Mobile Charcoal Glassmorphic Sidebar */}
       <div
         ref={drawerRef}
         id="mobile-navigation"
         className={`mobile-nav-drawer ${mobileMenuOpen ? 'open' : ''}`}
         aria-hidden={!mobileMenuOpen}
       >
+        <div className="mobile-drawer-header">
+          <div className="mobile-drawer-brand">
+            <img
+              src="/assets/logo/one18.png"
+              alt=""
+              className="mobile-drawer-logo"
+              loading="eager"
+              decoding="async"
+              aria-hidden="true"
+            />
+            <span className="mobile-drawer-wordmark">one8</span>
+          </div>
+          <button
+            type="button"
+            className="mobile-drawer-close"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close navigation menu"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
         <div className="mobile-nav-content">
           <nav className="mobile-nav-list" aria-label="Mobile Navigation">
             {NAV_ITEMS.map((item) => (
@@ -522,7 +560,7 @@ function Navbar({ isLoaded }) {
               }}
             >
               <img
-                src="/assets/logo/Lightning User Icon dark.png"
+                src="/assets/logo/Lightning User Icon.png"
                 alt=""
                 className="mobile-account-icon"
                 loading="eager"
