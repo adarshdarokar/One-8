@@ -1,5 +1,7 @@
-import React, { memo, useRef, useState } from 'react';
+import React, { memo, useCallback, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { useScrollReveal } from '../utils/scrollReveal.js';
+import { triggerHaptic } from '../utils/haptic.js';
 
 const CATEGORIES = [
   {
@@ -52,15 +54,51 @@ function ElevateEveryday() {
     start: 'top 86%',
   });
 
+  const pulseTactile = useCallback((el, pressedScale = 0.94) => {
+    if (!el) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    gsap.killTweensOf(el);
+    gsap.timeline()
+      .to(el, {
+        scale: pressedScale,
+        duration: 0.08,
+        ease: 'power2.out',
+        force3D: true,
+      })
+      .to(el, {
+        scale: 1,
+        duration: 0.34,
+        ease: 'back.out(2.2)',
+        force3D: true,
+        clearProps: 'transform',
+      });
+  }, []);
+
+  const handleCardClick = useCallback((e, id) => {
+    e.preventDefault();
+    if (e.target.closest('.elevate-shop-cta')) return;
+    triggerHaptic(12);
+    pulseTactile(e.currentTarget, 0.98);
+    setSelectedId(id);
+  }, [pulseTactile]);
+
+  const handleShopCtaClick = useCallback((e, id) => {
+    e.preventDefault();
+    e.stopPropagation();
+    triggerHaptic(12);
+    pulseTactile(e.currentTarget, 0.94);
+    setSelectedId(id);
+  }, [pulseTactile]);
+
   const renderCard = (item, extraClass = '') => (
     <a
       key={item.id}
       href={`#${item.id}`}
       className={`elevate-card ${extraClass}${selectedId === item.id ? ' is-selected' : ''}`}
-      onClick={(e) => {
-        e.preventDefault();
-        setSelectedId(item.id);
-      }}
+      onClick={(e) => handleCardClick(e, item.id)}
+      style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       <img
         src={item.src}
@@ -78,7 +116,17 @@ function ElevateEveryday() {
       <div className="elevate-card-content">
         <span className="elevate-card-line" aria-hidden="true" />
         <h3 className="elevate-card-title">{item.title}</h3>
-        <span className="elevate-shop-cta">
+        <span
+          role="button"
+          tabIndex={0}
+          className="elevate-shop-cta"
+          onClick={(e) => handleShopCtaClick(e, item.id)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              handleShopCtaClick(e, item.id);
+            }
+          }}
+        >
           SHOP NOW <span aria-hidden="true">→</span>
         </span>
       </div>
