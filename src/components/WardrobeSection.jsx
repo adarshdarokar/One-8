@@ -56,9 +56,50 @@ function WardrobeSection() {
   const modelRefs = useRef([]);
   const sectionRef = useRef(null);
   const flowRef = useRef(null);
+  const prevBtnRef = useRef(null);
+  const nextBtnRef = useRef(null);
+  const lastHapticRef = useRef(0);
   const wheelLock = useRef(null);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
+
+  // Subtle 12ms native haptic feedback (guarded & throttled against rapid taps)
+  const triggerHaptic = useCallback(() => {
+    const now = performance.now();
+    if (now - lastHapticRef.current < 180) return;
+    lastHapticRef.current = now;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(12);
+      }
+    } catch {}
+  }, []);
+
+  // Physical GSAP scale(0.94) press & spring-like release on navigation buttons
+  const pulseNavBtn = useCallback((direction) => {
+    const btn = direction === 'prev' ? prevBtnRef.current : nextBtnRef.current;
+    if (!btn) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    gsap.killTweensOf(btn);
+    gsap.timeline()
+      .to(btn, {
+        yPercent: -50,
+        scale: 0.94,
+        duration: 0.08,
+        ease: 'power2.out',
+        force3D: true,
+      })
+      .to(btn, {
+        yPercent: -50,
+        scale: 1,
+        duration: 0.34,
+        ease: 'back.out(2.2)',
+        force3D: true,
+        clearProps: 'transform',
+      });
+  }, []);
 
   useScrollReveal(flowRef, ['.vk-banner-image', '.wardrobe-slider-wrap'], {
     y: 18,
@@ -181,15 +222,33 @@ function WardrobeSection() {
       if (!inView) return;
 
       if (e.key === 'ArrowRight') {
+        if (!isAnimating.current) {
+          triggerHaptic();
+          pulseNavBtn('next');
+        }
         navigate('next');
       } else if (e.key === 'ArrowLeft') {
+        if (!isAnimating.current) {
+          triggerHaptic();
+          pulseNavBtn('prev');
+        }
         navigate('prev');
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate]);
+  }, [navigate, triggerHaptic, pulseNavBtn]);
+
+  const handleNavButtonClick = useCallback(
+    (direction) => {
+      if (isAnimating.current) return;
+      triggerHaptic();
+      pulseNavBtn(direction);
+      navigate(direction);
+    },
+    [navigate, triggerHaptic, pulseNavBtn]
+  );
 
   // Mouse wheel & trackpad swipe navigation
   useEffect(() => {
@@ -278,9 +337,10 @@ function WardrobeSection() {
 
         {/* Minimal Left Navigation Button */}
         <button
+          ref={prevBtnRef}
           type="button"
           className="wardrobe-nav-btn prev"
-          onClick={() => navigate('prev')}
+          onClick={() => handleNavButtonClick('prev')}
           aria-label="Previous Outfit"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -312,9 +372,10 @@ function WardrobeSection() {
 
         {/* Minimal Right Navigation Button */}
         <button
+          ref={nextBtnRef}
           type="button"
           className="wardrobe-nav-btn next"
-          onClick={() => navigate('next')}
+          onClick={() => handleNavButtonClick('next')}
           aria-label="Next Outfit"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
