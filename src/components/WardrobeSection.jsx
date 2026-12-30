@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { gsap } from 'gsap';
 import { useScrollReveal } from '../utils/scrollReveal.js';
+import { triggerHaptic } from '../utils/haptic.js';
 
 /**
  * Models data for the central wardrobe showcase.
@@ -58,22 +59,9 @@ function WardrobeSection() {
   const flowRef = useRef(null);
   const prevBtnRef = useRef(null);
   const nextBtnRef = useRef(null);
-  const lastHapticRef = useRef(0);
   const wheelLock = useRef(null);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
-
-  // Subtle 12ms native haptic feedback (guarded & throttled against rapid taps)
-  const triggerHaptic = useCallback(() => {
-    const now = performance.now();
-    if (now - lastHapticRef.current < 180) return;
-    lastHapticRef.current = now;
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(12);
-      }
-    } catch {}
-  }, []);
 
   // Physical GSAP scale(0.94) press & spring-like release on navigation buttons
   const pulseNavBtn = useCallback((direction) => {
@@ -238,16 +226,16 @@ function WardrobeSection() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate, triggerHaptic, pulseNavBtn]);
+  }, [navigate, pulseNavBtn]);
 
   const handleNavButtonClick = useCallback(
     (direction) => {
       if (isAnimating.current) return;
-      triggerHaptic();
+      triggerHaptic(12);
       pulseNavBtn(direction);
       navigate(direction);
     },
-    [navigate, triggerHaptic, pulseNavBtn]
+    [navigate, pulseNavBtn]
   );
 
   // Mouse wheel & trackpad swipe navigation

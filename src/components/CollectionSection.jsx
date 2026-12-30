@@ -1,5 +1,7 @@
 import { memo, useCallback, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { useScrollReveal } from '../utils/scrollReveal.js';
+import { triggerHaptic } from '../utils/haptic.js';
 
 const COLLECTIONS = [
   {
@@ -35,6 +37,8 @@ const REVEAL_OPTIONS = {
 
 function CollectionSection() {
   const sectionRef = useRef(null);
+  const frameRefs = useRef({});
+  const btnRefs = useRef({});
 
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [shopTriggered, setShopTriggered] = useState(null);
@@ -45,14 +49,40 @@ function CollectionSection() {
     REVEAL_OPTIONS
   );
 
-  const handleBannerClick = useCallback((id) => {
-    setSelectedCategory((prev) => (prev === id ? null : id));
+  const pulseElement = useCallback((el, pressedScale = 0.94) => {
+    if (!el) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    gsap.killTweensOf(el);
+    gsap.timeline()
+      .to(el, {
+        scale: pressedScale,
+        duration: 0.08,
+        ease: 'power2.out',
+        force3D: true,
+      })
+      .to(el, {
+        scale: 1,
+        duration: 0.34,
+        ease: 'back.out(2.2)',
+        force3D: true,
+        clearProps: 'transform',
+      });
   }, []);
+
+  const handleBannerClick = useCallback((id) => {
+    triggerHaptic(12);
+    pulseElement(frameRefs.current[id], 0.985);
+    setSelectedCategory((prev) => (prev === id ? null : id));
+  }, [pulseElement]);
 
   const handleShopClick = useCallback((e, id) => {
     e.stopPropagation();
+    triggerHaptic(12);
+    pulseElement(btnRefs.current[id], 0.94);
     setShopTriggered(id);
-  }, []);
+  }, [pulseElement]);
 
   return (
     <section
@@ -88,7 +118,10 @@ function CollectionSection() {
                 </span>
 
                 <div className="collection-banner-stage">
-                  <div className="collection-banner-frame">
+                  <div
+                    ref={(el) => { frameRefs.current[item.id] = el; }}
+                    className="collection-banner-frame"
+                  >
                     <img
                       src={item.src}
                       alt={item.alt}
@@ -109,6 +142,7 @@ function CollectionSection() {
                       </span>
 
                       <button
+                        ref={(el) => { btnRefs.current[item.id] = el; }}
                         type="button"
                         className={`collection-shop-btn${
                           isShopTriggered ? ' is-clicked' : ''
