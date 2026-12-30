@@ -1,5 +1,7 @@
 import React, { memo, useCallback, useRef } from 'react';
+import { gsap } from 'gsap';
 import { useScrollReveal } from '../utils/scrollReveal.js';
+import { triggerHaptic } from '../utils/haptic.js';
 
 /**
  * CricketCampaign Component for ONE8.
@@ -16,7 +18,29 @@ function CricketCampaign() {
     { y: 18, duration: 0.75, stagger: 0.08, start: 'top 86%' }
   );
 
-  const handleExploreClick = useCallback(() => {
+  const handleExploreClick = useCallback((e) => {
+    const btn = e.currentTarget;
+    triggerHaptic(12);
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (btn && !prefersReducedMotion) {
+      gsap.killTweensOf(btn);
+      gsap.timeline()
+        .to(btn, {
+          scale: 0.94,
+          duration: 0.08,
+          ease: 'power2.out',
+          force3D: true,
+        })
+        .to(btn, {
+          scale: 1,
+          duration: 0.34,
+          ease: 'back.out(2.2)',
+          force3D: true,
+          clearProps: 'transform',
+        });
+    }
+
     const target =
       document.getElementById('cricket-heading')?.closest('.cricket-section') ||
       document.getElementById('cricket-heading');
@@ -49,6 +73,7 @@ function CricketCampaign() {
             type="button"
             className="campaign-explore-btn"
             onClick={handleExploreClick}
+            style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             <span>EXPLORE COLLECTION</span>
             <svg
