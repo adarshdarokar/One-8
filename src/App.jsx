@@ -1,5 +1,6 @@
-import React, { useState, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useCallback, useEffect, Suspense, lazy } from 'react';
 import Loader from './components/Loader.jsx';
+import { initGlobalHaptics } from './utils/haptic.js';
 
 const Navbar = lazy(() => import('./components/Navbar.jsx'));
 const Hero = lazy(() => import('./components/Hero.jsx'));
@@ -14,6 +15,8 @@ const BackgroundWatermark = lazy(() => import('./components/BackgroundWatermark.
 function App() {
 const [isLoaded, setIsLoaded] = useState(false);
 const [showHero, setShowHero] = useState(false);
+
+useEffect(() => initGlobalHaptics(), []);
 
 const handleStartTransition = useCallback(() => setShowHero(true), []);
 const handleLoaded = useCallback(() => setIsLoaded(true), []);
