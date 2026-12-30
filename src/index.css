@@ -2553,12 +2553,30 @@ body.mobile-menu-open {
   gap: 6px;
 }
 
+.cricket-tab,
+.cricket-arrow-btn,
+.cricket-wishlist-btn,
+.cricket-cart-btn,
+.cricket-notify-btn,
+.cricket-swatch,
+.cricket-dot {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .cricket-swatch {
   width: 18px;
   height: 18px;
   border-radius: 50%;
   border: 1px solid #d5d2cf;
   display: inline-block;
+  cursor: pointer;
+}
+
+@media (hover: none) {
+  .cricket-card:hover {
+    transform: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  }
 }
 
 .cricket-cart-btn {

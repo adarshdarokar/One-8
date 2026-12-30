@@ -1,6 +1,8 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { CRICKET_SLIDES, WOMEN_CRICKET_SLIDES } from '../data/cricketCollectionData.js';
 import { useScrollReveal } from '../utils/scrollReveal.js';
+import { triggerHaptic } from '../utils/haptic.js';
 
 /**
  * CricketCollection Component for ONE8.
@@ -43,25 +45,86 @@ function CricketCollection() {
     [activeTab, totalSlides]
   );
 
-  const goToPrev = useCallback(() => {
+  const pulseTactile = useCallback((el, pressedScale = 0.94) => {
+    if (!el) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    gsap.killTweensOf(el);
+    gsap.timeline()
+      .to(el, {
+        scale: pressedScale,
+        duration: 0.08,
+        ease: 'power2.out',
+        force3D: true,
+      })
+      .to(el, {
+        scale: 1,
+        duration: 0.34,
+        ease: 'back.out(2.2)',
+        force3D: true,
+        clearProps: 'transform',
+      });
+  }, []);
+
+  const handleTabClick = useCallback((tab, el) => {
+    triggerHaptic(12);
+    pulseTactile(el, 0.94);
+    setActiveTab(tab);
+  }, [pulseTactile]);
+
+  const goToPrev = useCallback((el) => {
+    if (currentSlide === 0) return;
+    triggerHaptic(12);
+    if (el) pulseTactile(el, 0.94);
     setCurrentSlide((prev) => Math.max(0, prev - 1));
-  }, [setCurrentSlide]);
+  }, [currentSlide, setCurrentSlide, pulseTactile]);
 
-  const goToNext = useCallback(() => {
+  const goToNext = useCallback((el) => {
+    if (currentSlide >= totalSlides - 1) return;
+    triggerHaptic(12);
+    if (el) pulseTactile(el, 0.94);
     setCurrentSlide((prev) => Math.min(totalSlides - 1, prev + 1));
-  }, [setCurrentSlide, totalSlides]);
+  }, [currentSlide, setCurrentSlide, totalSlides, pulseTactile]);
 
-  const toggleWishlist = useCallback((id) => {
+  const toggleWishlist = useCallback((e, id) => {
+    e.stopPropagation();
+    triggerHaptic(12);
+    pulseTactile(e.currentTarget, 0.94);
     setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
-  }, []);
+  }, [pulseTactile]);
 
-  const handleAddToCart = useCallback((id) => {
+  const handleAddToCart = useCallback((e, id) => {
+    e.stopPropagation();
+    triggerHaptic(12);
+    pulseTactile(e.currentTarget, 0.94);
     setCartAdded((prev) => ({ ...prev, [id]: !prev[id] }));
-  }, []);
+  }, [pulseTactile]);
 
-  const handleNotifyMe = useCallback((id) => {
+  const handleNotifyMe = useCallback((e, id) => {
+    e.stopPropagation();
+    triggerHaptic(12);
+    pulseTactile(e.currentTarget, 0.94);
     setNotified((prev) => ({ ...prev, [id]: !prev[id] }));
-  }, []);
+  }, [pulseTactile]);
+
+  const handleSwatchInteract = useCallback((e) => {
+    e.stopPropagation();
+    triggerHaptic(12);
+    pulseTactile(e.currentTarget, 0.94);
+  }, [pulseTactile]);
+
+  const handleCardInteract = useCallback((e) => {
+    if (e.target.closest('button, [role="button"]')) return;
+    triggerHaptic(12);
+    pulseTactile(e.currentTarget, 0.985);
+  }, [pulseTactile]);
+
+  const handleDotClick = useCallback((e, idx) => {
+    triggerHaptic(12);
+    pulseTactile(e.currentTarget, 0.94);
+    setCurrentSlide(idx);
+  }, [setCurrentSlide, pulseTactile]);
 
   // Only swipe between Slides (Shoes/Clothing) on desktop where cards aren't natively horizontally scrollable
   const isDesktopGrid = () => typeof window !== 'undefined' && window.innerWidth >= 1024;
@@ -165,7 +228,7 @@ function CricketCollection() {
                 role="tab"
                 aria-selected={activeTab === 'men'}
                 className={`cricket-tab${activeTab === 'men' ? ' active' : ''}`}
-                onClick={() => setActiveTab('men')}
+                onClick={(e) => handleTabClick('men', e.currentTarget)}
               >
                 Men
               </button>
@@ -174,7 +237,7 @@ function CricketCollection() {
                 role="tab"
                 aria-selected={activeTab === 'women'}
                 className={`cricket-tab${activeTab === 'women' ? ' active' : ''}`}
-                onClick={() => setActiveTab('women')}
+                onClick={(e) => handleTabClick('women', e.currentTarget)}
               >
                 Women
               </button>
@@ -192,7 +255,7 @@ function CricketCollection() {
               <button
                 type="button"
                 className="cricket-arrow-btn prev"
-                onClick={goToPrev}
+                onClick={(e) => goToPrev(e.currentTarget)}
                 disabled={currentSlide === 0}
                 aria-label="Previous Cricket Collection Slide"
               >
@@ -203,7 +266,7 @@ function CricketCollection() {
               <button
                 type="button"
                 className="cricket-arrow-btn next"
-                onClick={goToNext}
+                onClick={(e) => goToNext(e.currentTarget)}
                 disabled={currentSlide === totalSlides - 1}
                 aria-label="Next Cricket Collection Slide"
               >
@@ -258,6 +321,7 @@ function CricketCollection() {
                         }${
                           slide.id === 'clothing' ? ' cricket-card--men-clothing' : ''
                         }`}
+                        onClick={handleCardInteract}
                       >
                         <div className="cricket-card-media">
                           {product.badge && (
@@ -266,7 +330,7 @@ function CricketCollection() {
                           <button
                             type="button"
                             className={`cricket-wishlist-btn${isWishlisted ? ' active' : ''}`}
-                            onClick={() => toggleWishlist(product.id)}
+                            onClick={(e) => toggleWishlist(e, product.id)}
                             aria-label={`Add ${product.name} to wishlist`}
                             aria-pressed={isWishlisted}
                           >
@@ -315,9 +379,19 @@ function CricketCollection() {
                               {product.swatches?.map((swatch, sIdx) => (
                                 <span
                                   key={sIdx}
+                                  role="button"
+                                  tabIndex={0}
                                   className="cricket-swatch"
                                   style={{ backgroundColor: swatch.color }}
                                   title={swatch.label}
+                                  aria-label={`Select color ${swatch.label}`}
+                                  onClick={handleSwatchInteract}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      handleSwatchInteract(e);
+                                    }
+                                  }}
                                 />
                               ))}
                             </div>
@@ -326,7 +400,7 @@ function CricketCollection() {
                               <button
                                 type="button"
                                 className={`cricket-notify-btn${isNotified ? ' active' : ''}`}
-                                onClick={() => handleNotifyMe(product.id)}
+                                onClick={(e) => handleNotifyMe(e, product.id)}
                                 aria-label={`Notify me when ${product.name} is back in stock`}
                                 aria-pressed={isNotified}
                               >
@@ -336,7 +410,7 @@ function CricketCollection() {
                               <button
                                 type="button"
                                 className={`cricket-cart-btn${isInCart ? ' active' : ''}`}
-                                onClick={() => handleAddToCart(product.id)}
+                                onClick={(e) => handleAddToCart(e, product.id)}
                                 aria-label={`Add ${product.name} to cart`}
                                 aria-pressed={isInCart}
                               >
@@ -377,7 +451,7 @@ function CricketCollection() {
               aria-selected={currentSlide === idx}
               aria-label={`Show ${slide.title}`}
               className={`cricket-dot${currentSlide === idx ? ' active' : ''}`}
-              onClick={() => setCurrentSlide(idx)}
+              onClick={(e) => handleDotClick(e, idx)}
             />
           ))}
         </div>
