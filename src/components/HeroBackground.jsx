@@ -7,6 +7,7 @@ import React, { useEffect, useRef, memo } from 'react';
  */
 function HeroBackground({ isLoaded, currentSlide }) {
   const videoRef = useRef(null);
+  const vkVideoRef = useRef(null);
   const containerRef = useRef(null);
   const isInViewRef = useRef(true);
   const currentSlideRef = useRef(currentSlide);
@@ -17,17 +18,23 @@ function HeroBackground({ isLoaded, currentSlide }) {
   // Single persistent IntersectionObserver + visibilitychange listener (no teardown per slide)
   useEffect(() => {
     const video = videoRef.current;
+    const vkVideo = vkVideoRef.current;
     const container = containerRef.current;
-    if (!video || !container) return;
+    if (!container) return;
+
+    const syncVideo = (el, active) => {
+      if (!el) return;
+      if (active) {
+        if (el.paused) el.play().catch(() => {});
+      } else if (!el.paused) {
+        el.pause();
+      }
+    };
 
     const syncPlayback = () => {
-      if (currentSlideRef.current === 1 && isInViewRef.current && !document.hidden) {
-        if (video.paused) {
-          video.play().catch(() => {});
-        }
-      } else if (!video.paused) {
-        video.pause();
-      }
+      const canPlay = isInViewRef.current && !document.hidden;
+      syncVideo(video, canPlay && currentSlideRef.current === 1);
+      syncVideo(vkVideo, canPlay && currentSlideRef.current === 2);
     };
 
     const observer = new IntersectionObserver(
@@ -44,34 +51,36 @@ function HeroBackground({ isLoaded, currentSlide }) {
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', syncPlayback);
-      if (!video.paused) video.pause();
+      if (video && !video.paused) video.pause();
+      if (vkVideo && !vkVideo.paused) vkVideo.pause();
     };
   }, []);
 
-  // Synchronize playback & pre-warm only when entering/leaving the video slide
+  // Synchronize playback & avoid expensive seeks on active video slides
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    const syncSlideVideo = (el, isActive) => {
+      if (!el) return;
+      if (isActive && isInViewRef.current && !document.hidden) {
+        if (el.ended || el.currentTime > 0.5) {
+          try { el.currentTime = 0; } catch {}
+        }
+        if (el.paused) el.play().catch(() => {});
+      } else if (!el.paused) {
+        el.pause();
+      }
+    };
 
-    if (currentSlide === 1 && isInViewRef.current && !document.hidden) {
-      // Avoid expensive seek right during transition unless near end/stale
-      if (video.ended || video.currentTime > 0.5) {
-        try { video.currentTime = 0; } catch {}
-      }
-      if (video.paused) {
-        video.play().catch(() => {});
-      }
-    } else if (!video.paused) {
-      video.pause();
-    }
+    syncSlideVideo(videoRef.current, currentSlide === 1);
+    syncSlideVideo(vkVideoRef.current, currentSlide === 2);
   }, [currentSlide]);
 
-  // Preload upcoming slide video buffer once loader finishes (only during Slide 0)
+  // Preload upcoming slide video buffer just ahead of transition
   useEffect(() => {
-    const video = videoRef.current;
-    if (!isLoaded || !video || currentSlide !== 0) return;
-    if (video.readyState < 2) {
-      video.preload = 'auto';
+    if (!isLoaded) return;
+    if (currentSlide === 0 && videoRef.current && videoRef.current.readyState < 2) {
+      videoRef.current.preload = 'auto';
+    } else if (currentSlide === 1 && vkVideoRef.current && vkVideoRef.current.readyState < 2) {
+      vkVideoRef.current.preload = 'auto';
     }
   }, [isLoaded, currentSlide]);
 
@@ -113,19 +122,21 @@ function HeroBackground({ isLoaded, currentSlide }) {
         />
       </div>
 
-      {/* Slide 3: Image (shoe.webp, 1672x941) */}
+      {/* Slide 3: Video (vk-me.mp4, portrait source adapted edge-to-edge to landscape hero) */}
       <div
         className={`hero-slide-layer absolute inset-0 transition-opacity duration-700 ease-in-out ${
           currentSlide === 2 ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
         }`}
         aria-hidden={currentSlide !== 2}
       >
-        <img
-          src="/assets/Hero-Images/shoe.webp"
+        <video
+          ref={vkVideoRef}
           className="hero-media-img hero-media-slide-2"
-          alt="Nitro-Run Silencer"
-          decoding="async"
-          loading={currentSlide >= 1 ? 'eager' : 'lazy'}
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          src="/assets/Hero-Images/vk-me.mp4"
         />
       </div>
 
