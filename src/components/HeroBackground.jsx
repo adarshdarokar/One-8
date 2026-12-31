@@ -122,7 +122,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
         />
       </div>
 
-      {/* Slide 3: Video (vk-me.mp4, portrait source adapted edge-to-edge to landscape hero) */}
+      {/* Slide 3: Landscape video (vk-me-desktop.mp4) */}
       <div
         className={`hero-slide-layer absolute inset-0 transition-opacity duration-700 ease-in-out ${
           currentSlide === 2 ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
@@ -136,7 +136,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
           muted
           playsInline
           preload="metadata"
-          src="/assets/Hero-Images/vk-me.mp4"
+          src="/assets/Hero-Images/vk-me-desktop.mp4"
         />
       </div>
 
