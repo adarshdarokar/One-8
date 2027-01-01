@@ -10,7 +10,7 @@ import HeroBackground from './HeroBackground.jsx';
  * @param {Object} props
  * @param {boolean} props.isLoaded - Flag specifying if the loader has finished fadeout animations
  */
-function Hero({ isLoaded }) {
+function Hero({ isLoaded, isPaused = false }) {
   // Current active slide index (0: Sonic Leap Image, 1: Video, 2: Image 2)
   const [currentSlide, setCurrentSlide] = useState(0);
   const [notifyOpen, setNotifyOpen] = useState(false);
@@ -43,7 +43,7 @@ function Hero({ isLoaded }) {
 
   // Autoplay: keep every slide fully visible for 4 seconds, excluding the 700ms transition duration
   useEffect(() => {
-    if (!isLoaded || notifyOpen) return;
+    if (!isLoaded || notifyOpen || isPaused) return;
 
     const HOLD_DURATION_MS = 4000;
     const TRANSITION_DURATION_MS = 700;
@@ -57,7 +57,7 @@ function Hero({ isLoaded }) {
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [currentSlide, isLoaded, notifyOpen]);
+  }, [currentSlide, isLoaded, notifyOpen, isPaused]);
 
   // Synchronize GSAP entrance/exit animation of Sonic Leap CTA buttons
   useEffect(() => {
@@ -163,7 +163,7 @@ function Hero({ isLoaded }) {
       onTouchEnd={handleTouchEnd}
     >
       {/* Background slide images and video */}
-      <HeroBackground isLoaded={isLoaded} currentSlide={currentSlide} />
+      <HeroBackground isLoaded={isLoaded} currentSlide={currentSlide} isPaused={isPaused} />
 
       {/* Sonic Leap Slide Exclusive CTA Overlay */}
       <div

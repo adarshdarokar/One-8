@@ -1,6 +1,7 @@
 import React, {
   memo,
   useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -37,32 +38,10 @@ function normalizeText(str = '') {
   return str.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function matchesProductQuery(product, rawQuery) {
-  const q = normalizeText(rawQuery);
-  if (!q) return true;
-
-  // Normalize common plural/compound variants ("tshirts" -> "t shirt", "sneakers" -> "shoe"/"sneaker")
-  const tokens = q.split(' ').filter(Boolean);
-  const haystack = normalizeText(
-    [
-      product.name,
-      product.category,
-      product.color,
-      product.description,
-      product.alt,
-      product.slideType === 'shoes' ? 'shoes footwear sneakers cricket shoes' : 'clothing apparel',
-      product.name?.toLowerCase().includes('t-shirt') ||
-      product.name?.toLowerCase().includes('tee')
-        ? 'tshirt tshirts tee t shirt'
-        : '',
-      product.name?.toLowerCase().includes('trainer') ||
-      product.description?.toLowerCase().includes('running')
-        ? 'running shoes'
-        : '',
-    ]
-      .filter(Boolean)
-      .join(' ')
-  );
+function matchesProductQuery(product, normalizedQuery) {
+  if (!normalizedQuery) return true;
+  const tokens = normalizedQuery.split(' ').filter(Boolean);
+  const haystack = product._haystack || '';
 
   return tokens.every((token) => {
     if (haystack.includes(token)) return true;
@@ -73,115 +52,19 @@ function matchesProductQuery(product, rawQuery) {
   });
 }
 
-function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
-  const [rendered, setRendered] = useState(isOpen);
-  const [query, setQuery] = useState('');
-  const [isListening, setIsListening] = useState(false);
-  const [voiceNote, setVoiceNote] = useState('');
-  const [wishlist, setWishlist] = useState({});
-  const [cartAdded, setCartAdded] = useState({});
-  const [notified, setNotified] = useState({});
-
-  const backdropRef = useRef(null);
-  const panelRef = useRef(null);
-  const inputRef = useRef(null);
+/**
+ * Isolated animated placeholder so GSAP typing never causes SearchOverlay
+ * or product cards to re-render.
+ */
+const SearchAnimatedPlaceholder = memo(function SearchAnimatedPlaceholder({ active }) {
   const keywordRef = useRef(null);
-  const typingTlRef = useRef(null);
-  const trackRef = useRef(null);
-  const savedScrollYRef = useRef(0);
-  const dragStateRef = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
 
-  // Keep mounted during GSAP exit transition
   useEffect(() => {
-    if (isOpen) {
-      setRendered(true);
-    }
-  }, [isOpen]);
-
-  // Lock background scroll & restore exact scroll position + focus on close
-  useEffect(() => {
-    if (!isOpen) return;
-
-    savedScrollYRef.current = window.scrollY;
-    const prevOverflow = document.body.style.overflow;
-    const prevPaddingRight = document.body.style.paddingRight;
-    const scrollbarGap = window.innerWidth - document.documentElement.clientWidth;
-
-    document.body.style.overflow = 'hidden';
-    if (scrollbarGap > 0) {
-      document.body.style.paddingRight = `${scrollbarGap}px`;
-    }
-
-    const focusTimer = setTimeout(() => {
-      inputRef.current?.focus({ preventScroll: true });
-    }, 60);
-
-    return () => {
-      clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      document.body.style.paddingRight = prevPaddingRight;
-      window.scrollTo(0, savedScrollYRef.current);
-      if (returnFocusRef?.current) {
-        try {
-          returnFocusRef.current.focus({ preventScroll: true });
-        } catch {}
-      }
-    };
-  }, [isOpen, returnFocusRef]);
-
-  // GSAP entrance & exit animations
-  useEffect(() => {
-    if (!rendered) return;
-    const backdrop = backdropRef.current;
-    const panel = panelRef.current;
-    if (!backdrop || !panel) return;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    gsap.killTweensOf([backdrop, panel]);
-
-    if (isOpen) {
-      if (prefersReducedMotion) {
-        gsap.set(backdrop, { opacity: 1 });
-        gsap.set(panel, { opacity: 1, y: 0 });
-      } else {
-        gsap.fromTo(
-          backdrop,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.28, ease: 'power2.out' }
-        );
-        gsap.fromTo(
-          panel,
-          { opacity: 0, y: -22 },
-          { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out', force3D: true }
-        );
-      }
-    } else {
-      if (prefersReducedMotion) {
-        setRendered(false);
-      } else {
-        gsap.to(backdrop, { opacity: 0, duration: 0.22, ease: 'power2.inOut' });
-        gsap.to(panel, {
-          opacity: 0,
-          y: -16,
-          duration: 0.24,
-          ease: 'power2.inOut',
-          force3D: true,
-          onComplete: () => setRendered(false),
-        });
-      }
-    }
-  }, [isOpen, rendered]);
-
-  // Animated "Search for <keyword>" placeholder (stops when user types)
-  useEffect(() => {
-    if (!rendered || !isOpen) return;
     const kwEl = keywordRef.current;
-    if (!kwEl) return;
+    if (!kwEl || !active) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || query) {
-      typingTlRef.current?.kill();
-      typingTlRef.current = null;
+    if (prefersReducedMotion) {
       kwEl.textContent = OVERLAY_KEYWORDS[0];
       return;
     }
@@ -189,7 +72,6 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     const ctx = gsap.context(() => {
       const state = { len: 0 };
       const tl = gsap.timeline({ repeat: -1 });
-      typingTlRef.current = tl;
 
       OVERLAY_KEYWORDS.forEach((word) => {
         tl.to(state, {
@@ -213,11 +95,127 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
       });
     });
 
+    return () => ctx.revert();
+  }, [active]);
+
+  return (
+    <span className="search-overlay-placeholder" aria-hidden="true">
+      Search for&nbsp;
+      <span ref={keywordRef} className="search-overlay-keyword" />
+    </span>
+  );
+});
+
+function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
+  // Mount once on first open and keep warm for instant re-opening
+  const [hasMounted, setHasMounted] = useState(isOpen);
+  const [visible, setVisible] = useState(isOpen);
+  const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceNote, setVoiceNote] = useState('');
+  const [wishlist, setWishlist] = useState({});
+  const [cartAdded, setCartAdded] = useState({});
+  const [notified, setNotified] = useState({});
+
+  const rootRef = useRef(null);
+  const backdropRef = useRef(null);
+  const panelRef = useRef(null);
+  const inputRef = useRef(null);
+  const trackRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const savedScrollYRef = useRef(0);
+  const dragStateRef = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
+
+  useEffect(() => {
+    if (isOpen) {
+      setHasMounted(true);
+      setVisible(true);
+    }
+  }, [isOpen]);
+
+  // Lock background scroll & restore focus cleanly on close
+  useEffect(() => {
+    if (!isOpen) return;
+
+    savedScrollYRef.current = window.scrollY;
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarGap = window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = 'hidden';
+    if (scrollbarGap > 0) {
+      document.body.style.paddingRight = `${scrollbarGap}px`;
+    }
+
+    const focusTimer = requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    });
+
     return () => {
-      typingTlRef.current = null;
-      ctx.revert();
+      cancelAnimationFrame(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
+      if (window.scrollY !== savedScrollYRef.current) {
+        window.scrollTo(0, savedScrollYRef.current);
+      }
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.abort();
+        } catch {}
+        recognitionRef.current = null;
+        setIsListening(false);
+      }
+      if (returnFocusRef?.current) {
+        try {
+          returnFocusRef.current.focus({ preventScroll: true });
+        } catch {}
+      }
     };
-  }, [rendered, isOpen, query]);
+  }, [isOpen, returnFocusRef]);
+
+  // GPU-composited GSAP entrance & exit animations (no overlapping timelines)
+  useEffect(() => {
+    if (!hasMounted) return;
+    const backdrop = backdropRef.current;
+    const panel = panelRef.current;
+    if (!backdrop || !panel) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gsap.killTweensOf([backdrop, panel]);
+
+    if (isOpen) {
+      if (prefersReducedMotion) {
+        gsap.set(backdrop, { opacity: 1 });
+        gsap.set(panel, { opacity: 1, y: 0 });
+      } else {
+        gsap.fromTo(
+          backdrop,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.24, ease: 'power2.out' }
+        );
+        gsap.fromTo(
+          panel,
+          { opacity: 0, y: -18 },
+          { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', force3D: true }
+        );
+      }
+    } else if (visible) {
+      if (prefersReducedMotion) {
+        setVisible(false);
+      } else {
+        gsap.to(backdrop, { opacity: 0, duration: 0.18, ease: 'power2.inOut' });
+        gsap.to(panel, {
+          opacity: 0,
+          y: -14,
+          duration: 0.2,
+          ease: 'power2.inOut',
+          force3D: true,
+          onComplete: () => setVisible(false),
+        });
+      }
+    }
+  }, [isOpen, hasMounted, visible]);
 
   // Close on Escape
   useEffect(() => {
@@ -232,20 +230,23 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
 
-  const trimmedQuery = query.trim();
-  const isFiltering = trimmedQuery.length > 0;
+  const normalizedDeferred = useMemo(() => normalizeText(deferredQuery), [deferredQuery]);
+  const isFiltering = normalizedDeferred.length > 0;
 
   const displayedProducts = useMemo(() => {
     if (!isFiltering) return TOP_FOOTWEAR_PRODUCTS;
-    return ALL_CATALOG_PRODUCTS.filter((p) => matchesProductQuery(p, trimmedQuery));
-  }, [isFiltering, trimmedQuery]);
+    return ALL_CATALOG_PRODUCTS.filter((p) => matchesProductQuery(p, normalizedDeferred));
+  }, [isFiltering, normalizedDeferred]);
 
-  // Reset carousel scroll to start whenever query changes
+  // Reset horizontal scroll position asynchronously when filter changes
   useEffect(() => {
-    if (trackRef.current) {
-      trackRef.current.scrollLeft = 0;
-    }
-  }, [trimmedQuery]);
+    const raf = requestAnimationFrame(() => {
+      if (trackRef.current) {
+        trackRef.current.scrollLeft = 0;
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [normalizedDeferred]);
 
   const handleCloseClick = useCallback(
     (e) => {
@@ -278,8 +279,12 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     }
 
     try {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
       setVoiceNote('');
       const recognition = new SpeechRecognition();
+      recognitionRef.current = recognition;
       recognition.lang = 'en-IN';
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
@@ -291,13 +296,16 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
           setQuery(transcript.trim());
         }
         setIsListening(false);
+        recognitionRef.current = null;
       };
       recognition.onerror = () => {
         setIsListening(false);
+        recognitionRef.current = null;
         setVoiceNote('Unable to capture voice input. Please try typing.');
       };
       recognition.onend = () => {
         setIsListening(false);
+        recognitionRef.current = null;
       };
       recognition.start();
     } catch {
@@ -333,7 +341,6 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     dragStateRef.current.active = false;
   }, []);
 
-  // Shared card interaction handlers with haptics + spring pulse
   const handleCardInteract = useCallback((e) => {
     if (dragStateRef.current.moved) {
       dragStateRef.current.moved = false;
@@ -371,13 +378,15 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     pulseTactile(e.currentTarget, 0.94);
   }, []);
 
-  if (!rendered || typeof document === 'undefined') return null;
+  if (!hasMounted || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      className="search-overlay"
+      ref={rootRef}
+      className={`search-overlay${visible ? '' : ' is-closed'}`}
       role="dialog"
       aria-modal="true"
+      aria-hidden={!isOpen}
       aria-label="Search ONE8 Products"
     >
       <div
@@ -418,17 +427,12 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
                   className="search-overlay-input"
                   value={query}
                   onChange={(e) => {
-                    setVoiceNote('');
+                    if (voiceNote) setVoiceNote('');
                     setQuery(e.target.value);
                   }}
                   aria-label="Search ONE8 products"
                 />
-                {!query && (
-                  <span className="search-overlay-placeholder" aria-hidden="true">
-                    Search for&nbsp;
-                    <span ref={keywordRef} className="search-overlay-keyword" />
-                  </span>
-                )}
+                {!query && <SearchAnimatedPlaceholder active={isOpen} />}
               </div>
 
               {query && (
@@ -556,7 +560,7 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
                 onPointerUp={handleTrackPointerUp}
                 onPointerLeave={handleTrackPointerUp}
               >
-                {displayedProducts.map((product) => (
+                {displayedProducts.map((product, idx) => (
                   <div key={product.id} className="search-carousel-item">
                     <CricketProductCard
                       product={product}
@@ -564,7 +568,7 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
                       isWishlisted={Boolean(wishlist[product.id])}
                       isInCart={Boolean(cartAdded[product.id])}
                       isNotified={Boolean(notified[product.id])}
-                      eagerImage
+                      eagerImage={idx < 5}
                       onCardInteract={handleCardInteract}
                       onToggleWishlist={handleToggleWishlist}
                       onAddToCart={handleAddToCart}
@@ -577,7 +581,7 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
             ) : (
               <div className="search-empty-state">
                 <p className="search-empty-title">
-                  No matching products found for &ldquo;{trimmedQuery}&rdquo;
+                  No matching products found for &ldquo;{query.trim()}&rdquo;
                 </p>
                 <p className="search-empty-subtitle">
                   Try searching for Sneakers, Cricket Shoes, Seam, Polo, or T-Shirts.

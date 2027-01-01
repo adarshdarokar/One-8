@@ -369,16 +369,53 @@ export const WOMEN_CRICKET_SLIDES = [
 ];
 
 // Centralized derived views (zero product duplication) for SearchOverlay & collections
+function buildSearchHaystack(product, slideType) {
+  const nameLower = (product.name || '').toLowerCase();
+  const descLower = (product.description || '').toLowerCase();
+  return [
+    product.name,
+    product.category,
+    product.color,
+    product.description,
+    product.alt,
+    slideType === 'shoes' ? 'shoes footwear sneakers cricket shoes' : 'clothing apparel',
+    nameLower.includes('t-shirt') || nameLower.includes('tee') ? 'tshirt tshirts tee t shirt' : '',
+    nameLower.includes('trainer') || descLower.includes('running') ? 'running shoes' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export const TOP_FOOTWEAR_PRODUCTS = [
-  ...CRICKET_SLIDES[0].products.map((product) => ({ ...product, slideType: 'shoes' })),
-  ...WOMEN_CRICKET_SLIDES[1].products.map((product) => ({ ...product, slideType: 'shoes' })),
+  ...CRICKET_SLIDES[0].products.map((product) => ({
+    ...product,
+    slideType: 'shoes',
+    _haystack: buildSearchHaystack(product, 'shoes'),
+  })),
+  ...WOMEN_CRICKET_SLIDES[1].products.map((product) => ({
+    ...product,
+    slideType: 'shoes',
+    _haystack: buildSearchHaystack(product, 'shoes'),
+  })),
 ];
 
 export const ALL_CATALOG_PRODUCTS = [
   ...CRICKET_SLIDES.flatMap((slide) =>
-    slide.products.map((product) => ({ ...product, slideType: slide.id }))
+    slide.products.map((product) => ({
+      ...product,
+      slideType: slide.id,
+      _haystack: buildSearchHaystack(product, slide.id),
+    }))
   ),
   ...WOMEN_CRICKET_SLIDES.flatMap((slide) =>
-    slide.products.map((product) => ({ ...product, slideType: slide.id }))
+    slide.products.map((product) => ({
+      ...product,
+      slideType: slide.id,
+      _haystack: buildSearchHaystack(product, slide.id),
+    }))
   ),
 ];

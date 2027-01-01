@@ -15,6 +15,7 @@ const BackgroundWatermark = lazy(() => import('./components/BackgroundWatermark.
 function App() {
 const [isLoaded, setIsLoaded] = useState(false);
 const [showHero, setShowHero] = useState(false);
+const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
 
 useEffect(() => initGlobalHaptics(), []);
 
@@ -35,8 +36,8 @@ onLoaded={handleLoaded}
       id="app-container"
       className={showHero ? 'visible' : 'hidden'}
     >
-      <Navbar isLoaded={showHero} />
-      <Hero isLoaded={showHero} />
+      <Navbar isLoaded={showHero} onSearchOverlayChange={setSearchOverlayOpen} />
+      <Hero isLoaded={showHero} isPaused={searchOverlayOpen} />
       <WardrobeSection />
       <CollectionSection />
       <CricketCollection />

@@ -20,7 +20,7 @@ const SEARCH_KEYWORDS = [
   'T-Shirts',
 ];
 
-function Navbar({ isLoaded }) {
+function Navbar({ isLoaded, onSearchOverlayChange }) {
   const [activeMenu, setActiveMenu] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [navHovered, setNavHovered] = useState(false);
@@ -196,7 +196,8 @@ function Navbar({ isLoaded }) {
     setMenuOpen(false);
     setActiveMenu(null);
     setSearchOverlayOpen(true);
-  }, []);
+    onSearchOverlayChange?.(true);
+  }, [onSearchOverlayChange]);
 
   const handleCompactSearchClick = useCallback((e) => {
     returnFocusRef.current = e.currentTarget;
@@ -204,15 +205,17 @@ function Navbar({ isLoaded }) {
     setMenuOpen(false);
     setActiveMenu(null);
     setSearchOverlayOpen(true);
-  }, []);
+    onSearchOverlayChange?.(true);
+  }, [onSearchOverlayChange]);
 
   const handleCloseSearchOverlay = useCallback(() => {
     setSearchOverlayOpen(false);
+    onSearchOverlayChange?.(false);
     setSearchFocused(false);
     if (!searchInputRef.current?.value) {
       typingTimelineRef.current?.play();
     }
-  }, []);
+  }, [onSearchOverlayChange]);
 
   const handleSearchFocus = useCallback(() => {
     setSearchFocused(true);

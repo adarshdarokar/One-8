@@ -4050,6 +4050,11 @@ body.mobile-menu-open {
   justify-content: flex-start;
 }
 
+.search-overlay.is-closed {
+  display: none;
+  pointer-events: none;
+}
+
 .search-overlay-backdrop {
   position: fixed;
   inset: 0;

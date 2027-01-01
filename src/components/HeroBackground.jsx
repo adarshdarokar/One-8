@@ -5,17 +5,19 @@ import React, { useEffect, useRef, memo } from 'react';
  * Renders responsive hero image and video slides with per-slide framing,
  * safe autoplay/pause lifecycle (offscreen + tab visibility), and poster fallback.
  */
-function HeroBackground({ isLoaded, currentSlide }) {
+function HeroBackground({ isLoaded, currentSlide, isPaused = false }) {
   const videoRef = useRef(null);
   const vkVideoRef = useRef(null);
   const containerRef = useRef(null);
   const isInViewRef = useRef(true);
   const currentSlideRef = useRef(currentSlide);
   const isLoadedRef = useRef(isLoaded);
+  const isPausedRef = useRef(isPaused);
   const videoSrc = window.preloadedVideoUrl || '/assets/video/One8.mp4';
 
   currentSlideRef.current = currentSlide;
   isLoadedRef.current = isLoaded;
+  isPausedRef.current = isPaused;
 
   // Single persistent IntersectionObserver + visibilitychange listener (no teardown per slide)
   useEffect(() => {
@@ -34,7 +36,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
     };
 
     const syncPlayback = () => {
-      const canPlay = isLoadedRef.current && isInViewRef.current && !document.hidden;
+      const canPlay = isLoadedRef.current && isInViewRef.current && !document.hidden && !isPausedRef.current;
       syncVideo(video, canPlay && currentSlideRef.current === 1);
       syncVideo(vkVideo, canPlay && currentSlideRef.current === 2);
     };
@@ -62,7 +64,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
   useEffect(() => {
     const syncSlideVideo = (el, isActive) => {
       if (!el) return;
-      if (isActive && isLoaded && isInViewRef.current && !document.hidden) {
+      if (isActive && isLoaded && isInViewRef.current && !document.hidden && !isPaused) {
         if (el.ended || el.currentTime > 0.5) {
           try { el.currentTime = 0; } catch {}
         }
@@ -74,7 +76,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
 
     syncSlideVideo(videoRef.current, currentSlide === 1);
     syncSlideVideo(vkVideoRef.current, currentSlide === 2);
-  }, [currentSlide, isLoaded]);
+  }, [currentSlide, isLoaded, isPaused]);
 
   // Preload upcoming slide video buffer just ahead of transition
   useEffect(() => {
