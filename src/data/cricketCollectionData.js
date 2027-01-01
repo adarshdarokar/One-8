@@ -367,3 +367,18 @@ export const WOMEN_CRICKET_SLIDES = [
     ],
   },
 ];
+
+// Centralized derived views (zero product duplication) for SearchOverlay & collections
+export const TOP_FOOTWEAR_PRODUCTS = [
+  ...CRICKET_SLIDES[0].products.map((product) => ({ ...product, slideType: 'shoes' })),
+  ...WOMEN_CRICKET_SLIDES[1].products.map((product) => ({ ...product, slideType: 'shoes' })),
+];
+
+export const ALL_CATALOG_PRODUCTS = [
+  ...CRICKET_SLIDES.flatMap((slide) =>
+    slide.products.map((product) => ({ ...product, slideType: slide.id }))
+  ),
+  ...WOMEN_CRICKET_SLIDES.flatMap((slide) =>
+    slide.products.map((product) => ({ ...product, slideType: slide.id }))
+  ),
+];

@@ -18,6 +18,12 @@ const LOCAL_HAPTIC_SELECTOR = [
   '.elevate-card',
   '.elevate-shop-cta',
   '.campaign-explore-btn',
+  '.search-chip',
+  '.search-overlay-close',
+  '.search-overlay-mic',
+  '.search-overlay-clear',
+  '.search-reset-link',
+  '.search-empty-btn',
 ].join(',');
 
 const CARD_LIKE_SELECTOR = '.mega-card, [data-haptic-scale="card"]';

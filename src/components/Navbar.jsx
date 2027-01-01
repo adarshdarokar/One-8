@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { gsap } from 'gsap';
 import MegaMenu from './MegaMenu.jsx';
+import SearchOverlay from './SearchOverlay.jsx';
 
 const NAV_ITEMS = [
   { id: 'featured', label: 'Featured', hasMenu: true },
@@ -28,12 +29,14 @@ function Navbar({ isLoaded }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
 
   const closeTimeout = useRef(null);
   const scrollFrame = useRef(null);
   const headerRef = useRef(null);
   const drawerRef = useRef(null);
   const searchInputRef = useRef(null);
+  const returnFocusRef = useRef(null);
   const typedKeywordRef = useRef(null);
   const typingTimelineRef = useRef(null);
 
@@ -187,9 +190,28 @@ function Navbar({ isLoaded }) {
     };
   }, []);
 
-  const handleSearchBoxClick = useCallback(() => {
+  const handleSearchBoxClick = useCallback((e) => {
     typingTimelineRef.current?.pause();
-    searchInputRef.current?.focus();
+    returnFocusRef.current = searchInputRef.current || e.currentTarget;
+    setMenuOpen(false);
+    setActiveMenu(null);
+    setSearchOverlayOpen(true);
+  }, []);
+
+  const handleCompactSearchClick = useCallback((e) => {
+    returnFocusRef.current = e.currentTarget;
+    setMobileMenuOpen(false);
+    setMenuOpen(false);
+    setActiveMenu(null);
+    setSearchOverlayOpen(true);
+  }, []);
+
+  const handleCloseSearchOverlay = useCallback(() => {
+    setSearchOverlayOpen(false);
+    setSearchFocused(false);
+    if (!searchInputRef.current?.value) {
+      typingTimelineRef.current?.play();
+    }
   }, []);
 
   const handleSearchFocus = useCallback(() => {
@@ -300,6 +322,7 @@ function Navbar({ isLoaded }) {
             type="button"
             className="nav-btn-icon nav-search-compact-btn"
             aria-label="Search"
+            onClick={handleCompactSearchClick}
           >
             <svg
               width="22"
@@ -596,6 +619,13 @@ function Navbar({ isLoaded }) {
         isOpen={menuOpen}
         onMouseEnter={handleHeaderEnter}
         onMouseLeave={handleHeaderLeave}
+      />
+
+      {/* Interactive Search Overlay */}
+      <SearchOverlay
+        isOpen={searchOverlayOpen}
+        onClose={handleCloseSearchOverlay}
+        returnFocusRef={returnFocusRef}
       />
     </header>
   );
