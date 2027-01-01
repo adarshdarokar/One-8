@@ -1,7 +1,7 @@
 import React, {
   memo,
+  startTransition,
   useCallback,
-  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -53,8 +53,7 @@ function matchesProductQuery(product, normalizedQuery) {
 }
 
 /**
- * Isolated animated placeholder so GSAP typing never causes SearchOverlay
- * or product cards to re-render.
+ * Isolated animated placeholder so GSAP typing never causes input or product cards to re-render.
  */
 const SearchAnimatedPlaceholder = memo(function SearchAnimatedPlaceholder({ active }) {
   const keywordRef = useRef(null);
@@ -106,14 +105,245 @@ const SearchAnimatedPlaceholder = memo(function SearchAnimatedPlaceholder({ acti
   );
 });
 
-function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
-  // Mount once on first open and keep warm for instant re-opening
-  const [hasMounted, setHasMounted] = useState(isOpen);
-  const [visible, setVisible] = useState(isOpen);
-  const [query, setQuery] = useState('');
-  const deferredQuery = useDeferredValue(query);
+/**
+ * Completely isolated Search Input Bar.
+ * Local `text` updates synchronously at display refresh rate (60/90/120/144Hz+)
+ * while product filtering is debounced (150ms) and wrapped in startTransition.
+ */
+const SearchInputBar = memo(function SearchInputBar({
+  isOpen,
+  externalQuery,
+  inputRef,
+  onDebouncedQuery,
+  onCloseClick,
+  onVoiceResult,
+}) {
+  const [text, setText] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState('');
+  const debounceRef = useRef(null);
+  const recognitionRef = useRef(null);
+
+  // Sync when Popular Search chip or Reset Search updates externalQuery
+  useEffect(() => {
+    setText(externalQuery);
+  }, [externalQuery]);
+
+  // Abort voice recognition on close/unmount
+  useEffect(() => {
+    if (!isOpen && recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch {}
+      recognitionRef.current = null;
+      setIsListening(false);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.abort();
+        } catch {}
+      }
+    };
+  }, []);
+
+  const handleChange = useCallback(
+    (e) => {
+      const next = e.target.value;
+      setText(next);
+      if (voiceNote) setVoiceNote('');
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+
+      if (!next.trim()) {
+        startTransition(() => onDebouncedQuery(''));
+        return;
+      }
+
+      debounceRef.current = setTimeout(() => {
+        startTransition(() => onDebouncedQuery(next));
+      }, 150);
+    },
+    [onDebouncedQuery, voiceNote]
+  );
+
+  const handleClear = useCallback(
+    (e) => {
+      triggerHaptic(12);
+      pulseTactile(e.currentTarget, 0.94);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      setText('');
+      setVoiceNote('');
+      startTransition(() => onDebouncedQuery(''));
+      inputRef.current?.focus({ preventScroll: true });
+    },
+    [onDebouncedQuery, inputRef]
+  );
+
+  const handleVoiceSearch = useCallback(
+    (e) => {
+      triggerHaptic(12);
+      pulseTactile(e.currentTarget, 0.94);
+
+      const SpeechRecognition =
+        typeof window !== 'undefined' &&
+        (window.SpeechRecognition || window.webkitSpeechRecognition);
+
+      if (!SpeechRecognition) {
+        setVoiceNote('Voice search is not supported in this browser.');
+        return;
+      }
+
+      try {
+        if (recognitionRef.current) {
+          recognitionRef.current.abort();
+        }
+        setVoiceNote('');
+        const recognition = new SpeechRecognition();
+        recognitionRef.current = recognition;
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        setIsListening(true);
+
+        recognition.onresult = (event) => {
+          const transcript = event.results?.[0]?.[0]?.transcript || '';
+          if (transcript) {
+            const clean = transcript.trim();
+            setText(clean);
+            onVoiceResult(clean);
+          }
+          setIsListening(false);
+          recognitionRef.current = null;
+        };
+        recognition.onerror = () => {
+          setIsListening(false);
+          recognitionRef.current = null;
+          setVoiceNote('Unable to capture voice input. Please try typing.');
+        };
+        recognition.onend = () => {
+          setIsListening(false);
+          recognitionRef.current = null;
+        };
+        recognition.start();
+      } catch {
+        setIsListening(false);
+        setVoiceNote('Voice search is unavailable right now.');
+      }
+    },
+    [onVoiceResult]
+  );
+
+  return (
+    <>
+      <div className="search-overlay-top">
+        <div className="search-overlay-input-wrap">
+          <svg
+            className="search-overlay-icon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+
+          <div className="search-overlay-field">
+            <input
+              ref={inputRef}
+              type="text"
+              className="search-overlay-input"
+              value={text}
+              onChange={handleChange}
+              aria-label="Search ONE8 products"
+            />
+            {!text && <SearchAnimatedPlaceholder active={isOpen} />}
+          </div>
+
+          {text && (
+            <button
+              type="button"
+              className="search-overlay-clear"
+              onClick={handleClear}
+              aria-label="Clear search query"
+            >
+              ×
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={`search-overlay-mic${isListening ? ' is-listening' : ''}`}
+            onClick={handleVoiceSearch}
+            aria-label="Voice search"
+            aria-pressed={isListening}
+            title="Voice search"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="search-overlay-close"
+          onClick={onCloseClick}
+          aria-label="Close search overlay"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      {voiceNote && (
+        <p className="search-overlay-voice-note" role="status">
+          {voiceNote}
+        </p>
+      )}
+    </>
+  );
+});
+
+function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
+  // Pre-warm overlay during idle after initial page load for instant 0ms first open
+  const [warmMounted, setWarmMounted] = useState(isOpen);
+  const [filterQuery, setFilterQuery] = useState('');
+  const [chipSyncQuery, setChipSyncQuery] = useState('');
   const [wishlist, setWishlist] = useState({});
   const [cartAdded, setCartAdded] = useState({});
   const [notified, setNotified] = useState({});
@@ -123,49 +353,38 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
   const panelRef = useRef(null);
   const inputRef = useRef(null);
   const trackRef = useRef(null);
-  const recognitionRef = useRef(null);
-  const savedScrollYRef = useRef(0);
   const dragStateRef = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
 
   useEffect(() => {
     if (isOpen) {
-      setHasMounted(true);
-      setVisible(true);
+      setWarmMounted(true);
+      return;
     }
-  }, [isOpen]);
+    if (warmMounted) return;
 
-  // Lock background scroll & restore focus cleanly on close
+    const warm = () => setWarmMounted(true);
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(warm, 850);
+    return () => clearTimeout(timer);
+  }, [isOpen, warmMounted]);
+
+  // Lock background scroll without padding/scrollTo reflows, and restore focus on close
   useEffect(() => {
     if (!isOpen) return;
 
-    savedScrollYRef.current = window.scrollY;
-    const prevOverflow = document.body.style.overflow;
-    const prevPaddingRight = document.body.style.paddingRight;
-    const scrollbarGap = window.innerWidth - document.documentElement.clientWidth;
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
 
-    document.body.style.overflow = 'hidden';
-    if (scrollbarGap > 0) {
-      document.body.style.paddingRight = `${scrollbarGap}px`;
-    }
-
-    const focusTimer = requestAnimationFrame(() => {
+    const focusRaf = requestAnimationFrame(() => {
       inputRef.current?.focus({ preventScroll: true });
     });
 
     return () => {
-      cancelAnimationFrame(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      document.body.style.paddingRight = prevPaddingRight;
-      if (window.scrollY !== savedScrollYRef.current) {
-        window.scrollTo(0, savedScrollYRef.current);
-      }
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.abort();
-        } catch {}
-        recognitionRef.current = null;
-        setIsListening(false);
-      }
+      cancelAnimationFrame(focusRaf);
+      document.documentElement.style.overflow = prevOverflow;
       if (returnFocusRef?.current) {
         try {
           returnFocusRef.current.focus({ preventScroll: true });
@@ -174,17 +393,19 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     };
   }, [isOpen, returnFocusRef]);
 
-  // GPU-composited GSAP entrance & exit animations (no overlapping timelines)
+  // Compositor-only GSAP entrance/exit (transform + opacity, native display refresh rate)
   useEffect(() => {
-    if (!hasMounted) return;
+    if (!warmMounted) return;
+    const root = rootRef.current;
     const backdrop = backdropRef.current;
     const panel = panelRef.current;
-    if (!backdrop || !panel) return;
+    if (!root || !backdrop || !panel) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     gsap.killTweensOf([backdrop, panel]);
 
     if (isOpen) {
+      root.classList.remove('is-closed');
       if (prefersReducedMotion) {
         gsap.set(backdrop, { opacity: 1 });
         gsap.set(panel, { opacity: 1, y: 0 });
@@ -192,30 +413,39 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
         gsap.fromTo(
           backdrop,
           { opacity: 0 },
-          { opacity: 1, duration: 0.24, ease: 'power2.out' }
+          { opacity: 1, duration: 0.18, ease: 'power2.out' }
         );
         gsap.fromTo(
           panel,
-          { opacity: 0, y: -18 },
-          { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', force3D: true }
+          { opacity: 0, y: -14 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.22,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'transform',
+          }
         );
       }
-    } else if (visible) {
+    } else {
       if (prefersReducedMotion) {
-        setVisible(false);
+        root.classList.add('is-closed');
       } else {
-        gsap.to(backdrop, { opacity: 0, duration: 0.18, ease: 'power2.inOut' });
+        gsap.to(backdrop, { opacity: 0, duration: 0.15, ease: 'power2.inOut' });
         gsap.to(panel, {
           opacity: 0,
-          y: -14,
-          duration: 0.2,
+          y: -10,
+          duration: 0.16,
           ease: 'power2.inOut',
           force3D: true,
-          onComplete: () => setVisible(false),
+          onComplete: () => {
+            root.classList.add('is-closed');
+          },
         });
       }
     }
-  }, [isOpen, hasMounted, visible]);
+  }, [isOpen, warmMounted]);
 
   // Close on Escape
   useEffect(() => {
@@ -230,23 +460,21 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
 
-  const normalizedDeferred = useMemo(() => normalizeText(deferredQuery), [deferredQuery]);
-  const isFiltering = normalizedDeferred.length > 0;
+  const normalizedFilter = useMemo(() => normalizeText(filterQuery), [filterQuery]);
+  const isFiltering = normalizedFilter.length > 0;
 
   const displayedProducts = useMemo(() => {
     if (!isFiltering) return TOP_FOOTWEAR_PRODUCTS;
-    return ALL_CATALOG_PRODUCTS.filter((p) => matchesProductQuery(p, normalizedDeferred));
-  }, [isFiltering, normalizedDeferred]);
+    return ALL_CATALOG_PRODUCTS.filter((p) => matchesProductQuery(p, normalizedFilter));
+  }, [isFiltering, normalizedFilter]);
 
-  // Reset horizontal scroll position asynchronously when filter changes
   useEffect(() => {
+    if (!isOpen || !trackRef.current) return;
     const raf = requestAnimationFrame(() => {
-      if (trackRef.current) {
-        trackRef.current.scrollLeft = 0;
-      }
+      if (trackRef.current) trackRef.current.scrollLeft = 0;
     });
     return () => cancelAnimationFrame(raf);
-  }, [normalizedDeferred]);
+  }, [normalizedFilter, isOpen]);
 
   const handleCloseClick = useCallback(
     (e) => {
@@ -260,61 +488,24 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
   const handleChipClick = useCallback((e, term) => {
     triggerHaptic(12);
     pulseTactile(e.currentTarget, 0.94);
-    setVoiceNote('');
-    setQuery(term);
+    setChipSyncQuery(term);
+    setFilterQuery(term);
     inputRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const handleVoiceSearch = useCallback((e) => {
+  const handleReset = useCallback((e) => {
     triggerHaptic(12);
     pulseTactile(e.currentTarget, 0.94);
-
-    const SpeechRecognition =
-      typeof window !== 'undefined' &&
-      (window.SpeechRecognition || window.webkitSpeechRecognition);
-
-    if (!SpeechRecognition) {
-      setVoiceNote('Voice search is not supported in this browser.');
-      return;
-    }
-
-    try {
-      if (recognitionRef.current) {
-        recognitionRef.current.abort();
-      }
-      setVoiceNote('');
-      const recognition = new SpeechRecognition();
-      recognitionRef.current = recognition;
-      recognition.lang = 'en-IN';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      setIsListening(true);
-
-      recognition.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript || '';
-        if (transcript) {
-          setQuery(transcript.trim());
-        }
-        setIsListening(false);
-        recognitionRef.current = null;
-      };
-      recognition.onerror = () => {
-        setIsListening(false);
-        recognitionRef.current = null;
-        setVoiceNote('Unable to capture voice input. Please try typing.');
-      };
-      recognition.onend = () => {
-        setIsListening(false);
-        recognitionRef.current = null;
-      };
-      recognition.start();
-    } catch {
-      setIsListening(false);
-      setVoiceNote('Voice search is unavailable right now.');
-    }
+    setChipSyncQuery('');
+    setFilterQuery('');
+    inputRef.current?.focus({ preventScroll: true });
   }, []);
 
-  // Mouse drag-to-scroll on product carousel
+  const handleVoiceResult = useCallback((transcript) => {
+    setChipSyncQuery(transcript);
+    setFilterQuery(transcript);
+  }, []);
+
   const handleTrackPointerDown = useCallback((e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     if (e.target.closest('button, [role="button"]')) return;
@@ -378,12 +569,12 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     pulseTactile(e.currentTarget, 0.94);
   }, []);
 
-  if (!hasMounted || typeof document === 'undefined') return null;
+  if (!warmMounted || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
       ref={rootRef}
-      className={`search-overlay${visible ? '' : ' is-closed'}`}
+      className="search-overlay is-closed"
       role="dialog"
       aria-modal="true"
       aria-hidden={!isOpen}
@@ -401,118 +592,21 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
 
       <div ref={panelRef} className="search-overlay-panel">
         <div className="search-overlay-inner">
-          {/* Top Search Input Row */}
-          <div className="search-overlay-top">
-            <div className="search-overlay-input-wrap">
-              <svg
-                className="search-overlay-icon"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-
-              <div className="search-overlay-field">
-                <input
-                  ref={inputRef}
-                  type="text"
-                  className="search-overlay-input"
-                  value={query}
-                  onChange={(e) => {
-                    if (voiceNote) setVoiceNote('');
-                    setQuery(e.target.value);
-                  }}
-                  aria-label="Search ONE8 products"
-                />
-                {!query && <SearchAnimatedPlaceholder active={isOpen} />}
-              </div>
-
-              {query && (
-                <button
-                  type="button"
-                  className="search-overlay-clear"
-                  onClick={(e) => {
-                    triggerHaptic(12);
-                    pulseTactile(e.currentTarget, 0.94);
-                    setQuery('');
-                    inputRef.current?.focus({ preventScroll: true });
-                  }}
-                  aria-label="Clear search query"
-                >
-                  ×
-                </button>
-              )}
-
-              <button
-                type="button"
-                className={`search-overlay-mic${isListening ? ' is-listening' : ''}`}
-                onClick={handleVoiceSearch}
-                aria-label="Voice search"
-                aria-pressed={isListening}
-                title="Voice search"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                  <line x1="12" y1="19" x2="12" y2="23" />
-                  <line x1="8" y1="23" x2="16" y2="23" />
-                </svg>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="search-overlay-close"
-              onClick={handleCloseClick}
-              aria-label="Close search overlay"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-
-          {voiceNote && (
-            <p className="search-overlay-voice-note" role="status">
-              {voiceNote}
-            </p>
-          )}
+          <SearchInputBar
+            isOpen={isOpen}
+            externalQuery={chipSyncQuery}
+            inputRef={inputRef}
+            onDebouncedQuery={setFilterQuery}
+            onCloseClick={handleCloseClick}
+            onVoiceResult={handleVoiceResult}
+          />
 
           {/* Popular Searches */}
           <div className="search-popular-section">
             <h3 className="search-section-heading">Popular Searches</h3>
             <div className="search-chips-row" role="list" aria-label="Popular Searches">
               {POPULAR_SEARCHES.map((term) => {
-                const isActive = normalizeText(query) === normalizeText(term);
+                const isActive = normalizedFilter === normalizeText(term);
                 return (
                   <button
                     key={term}
@@ -539,12 +633,7 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
                 <button
                   type="button"
                   className="search-reset-link"
-                  onClick={(e) => {
-                    triggerHaptic(12);
-                    pulseTactile(e.currentTarget, 0.94);
-                    setQuery('');
-                    inputRef.current?.focus({ preventScroll: true });
-                  }}
+                  onClick={handleReset}
                 >
                   Show Top Footwear
                 </button>
@@ -581,7 +670,7 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
             ) : (
               <div className="search-empty-state">
                 <p className="search-empty-title">
-                  No matching products found for &ldquo;{query.trim()}&rdquo;
+                  No matching products found for &ldquo;{filterQuery.trim()}&rdquo;
                 </p>
                 <p className="search-empty-subtitle">
                   Try searching for Sneakers, Cricket Shoes, Seam, Polo, or T-Shirts.
@@ -589,12 +678,7 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
                 <button
                   type="button"
                   className="search-empty-btn"
-                  onClick={(e) => {
-                    triggerHaptic(12);
-                    pulseTactile(e.currentTarget, 0.94);
-                    setQuery('');
-                    inputRef.current?.focus({ preventScroll: true });
-                  }}
+                  onClick={handleReset}
                 >
                   Reset Search
                 </button>

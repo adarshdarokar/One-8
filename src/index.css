@@ -4048,10 +4048,11 @@ body.mobile-menu-open {
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
+  contain: layout style;
 }
 
 .search-overlay.is-closed {
-  display: none;
+  visibility: hidden;
   pointer-events: none;
 }
 
@@ -4069,7 +4070,7 @@ body.mobile-menu-open {
   max-height: 88dvh;
   background: #ffffff;
   color: #111111;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -4329,10 +4330,12 @@ body.mobile-menu-open {
   flex: 0 0 calc((100% - 64px) / 4.32);
   min-width: 235px;
   scroll-snap-align: start;
+  contain: layout style paint;
 }
 
 .search-carousel-item .cricket-card {
   height: 100%;
+  box-shadow: 0 4px 14px rgba(24, 18, 14, 0.05);
 }
 
 .search-empty-state {
