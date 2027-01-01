@@ -4265,35 +4265,6 @@ body.mobile-menu-open {
   color: #ffffff;
 }
 
-.search-products-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.search-products-header .search-section-heading {
-  margin-bottom: 0;
-}
-
-.search-reset-link {
-  background: transparent;
-  border: none;
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  color: #444444;
-  text-decoration: underline;
-  cursor: pointer;
-  padding: 4px 0;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.search-reset-link:hover {
-  color: #111111;
-}
-
 .search-carousel-track {
   display: flex;
   gap: 16px;

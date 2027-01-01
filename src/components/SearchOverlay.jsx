@@ -623,22 +623,11 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
 
           {/* Top Products (Footwear only by default) / Filtered Search Results */}
           <div className="search-products-section">
-            <div className="search-products-header">
-              <h3 className="search-section-heading">
-                {isFiltering
-                  ? `Search Results (${displayedProducts.length})`
-                  : 'Top Products'}
-              </h3>
-              {isFiltering && (
-                <button
-                  type="button"
-                  className="search-reset-link"
-                  onClick={handleReset}
-                >
-                  Show Top Footwear
-                </button>
-              )}
-            </div>
+            <h3 className="search-section-heading">
+              {isFiltering
+                ? `Search Results (${displayedProducts.length})`
+                : 'Top Products'}
+            </h3>
 
             {displayedProducts.length > 0 ? (
               <div

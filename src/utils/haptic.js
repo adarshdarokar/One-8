@@ -22,7 +22,6 @@ const LOCAL_HAPTIC_SELECTOR = [
   '.search-overlay-close',
   '.search-overlay-mic',
   '.search-overlay-clear',
-  '.search-reset-link',
   '.search-empty-btn',
 ].join(',');
 
