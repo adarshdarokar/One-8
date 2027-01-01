@@ -11,9 +11,11 @@ function HeroBackground({ isLoaded, currentSlide }) {
   const containerRef = useRef(null);
   const isInViewRef = useRef(true);
   const currentSlideRef = useRef(currentSlide);
+  const isLoadedRef = useRef(isLoaded);
   const videoSrc = window.preloadedVideoUrl || '/assets/video/One8.mp4';
 
   currentSlideRef.current = currentSlide;
+  isLoadedRef.current = isLoaded;
 
   // Single persistent IntersectionObserver + visibilitychange listener (no teardown per slide)
   useEffect(() => {
@@ -32,7 +34,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
     };
 
     const syncPlayback = () => {
-      const canPlay = isInViewRef.current && !document.hidden;
+      const canPlay = isLoadedRef.current && isInViewRef.current && !document.hidden;
       syncVideo(video, canPlay && currentSlideRef.current === 1);
       syncVideo(vkVideo, canPlay && currentSlideRef.current === 2);
     };
@@ -60,7 +62,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
   useEffect(() => {
     const syncSlideVideo = (el, isActive) => {
       if (!el) return;
-      if (isActive && isInViewRef.current && !document.hidden) {
+      if (isActive && isLoaded && isInViewRef.current && !document.hidden) {
         if (el.ended || el.currentTime > 0.5) {
           try { el.currentTime = 0; } catch {}
         }
@@ -72,7 +74,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
 
     syncSlideVideo(videoRef.current, currentSlide === 1);
     syncSlideVideo(vkVideoRef.current, currentSlide === 2);
-  }, [currentSlide]);
+  }, [currentSlide, isLoaded]);
 
   // Preload upcoming slide video buffer just ahead of transition
   useEffect(() => {
@@ -89,7 +91,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
       {/* Slide 1: Sonic Leap Product Banner (sonic.png) */}
       <div
         className={`hero-slide-layer absolute inset-0 transition-opacity duration-700 ease-in-out ${
-          currentSlide === 0 ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+          currentSlide === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden={currentSlide !== 0}
       >
@@ -105,7 +107,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
       {/* Slide 2: Video (One8.mp4) */}
       <div
         className={`hero-slide-layer absolute inset-0 transition-opacity duration-700 ease-in-out ${
-          currentSlide === 1 ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+          currentSlide === 1 ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden={currentSlide !== 1}
       >
@@ -115,7 +117,6 @@ function HeroBackground({ isLoaded, currentSlide }) {
           loop
           muted
           playsInline
-          autoPlay
           preload="metadata"
           poster="/assets/Hero-Images/shoe-2.jpg"
           src={videoSrc}
@@ -125,7 +126,7 @@ function HeroBackground({ isLoaded, currentSlide }) {
       {/* Slide 3: Landscape video (vk-me-desktop.mp4) */}
       <div
         className={`hero-slide-layer absolute inset-0 transition-opacity duration-700 ease-in-out ${
-          currentSlide === 2 ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+          currentSlide === 2 ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden={currentSlide !== 2}
       >
@@ -142,8 +143,8 @@ function HeroBackground({ isLoaded, currentSlide }) {
 
       {/* Uniform Dark Scrim for Navbar & Pagination Legibility (softened on Sonic Leap slide) */}
       <div
-        className={`absolute inset-0 z-20 pointer-events-none transition-opacity duration-700 ${
-          currentSlide === 0 ? 'bg-black/5 opacity-100' : 'bg-black/25 opacity-100'
+        className={`absolute inset-0 z-20 pointer-events-none bg-black/25 transition-opacity duration-700 ${
+          currentSlide === 0 ? 'opacity-20' : 'opacity-100'
         }`}
       ></div>
     </div>
