@@ -23,6 +23,14 @@ const LOCAL_HAPTIC_SELECTOR = [
   '.search-overlay-mic',
   '.search-overlay-clear',
   '.search-empty-btn',
+  '.qv-close-btn',
+  '.qv-gallery-arrow',
+  '.qv-thumb-btn',
+  '.qv-full-details-link',
+  '.qv-swatch-btn',
+  '.qv-size-guide-btn',
+  '.qv-size-btn',
+  '.qv-add-btn',
 ].join(',');
 
 const CARD_LIKE_SELECTOR = '.mega-card, [data-haptic-scale="card"]';

@@ -2,6 +2,7 @@ import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { CRICKET_SLIDES, WOMEN_CRICKET_SLIDES } from '../data/cricketCollectionData.js';
 import { useScrollReveal } from '../utils/scrollReveal.js';
+import { useQuickView } from '../context/QuickViewContext.jsx';
 import { triggerHaptic } from '../utils/haptic.js';
 import CricketProductCard from './CricketProductCard.jsx';
 
@@ -14,8 +15,8 @@ function CricketCollection() {
   const [activeTab, setActiveTab] = useState('men');
   const [slideByTab, setSlideByTab] = useState({ men: 0, women: 0 });
   const [wishlist, setWishlist] = useState({});
-  const [cartAdded, setCartAdded] = useState({});
   const [notified, setNotified] = useState({});
+  const { openQuickView, cartAddedMap } = useQuickView();
   const sectionRef = useRef(null);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
@@ -99,8 +100,12 @@ function CricketCollection() {
     e.stopPropagation();
     triggerHaptic(12);
     pulseTactile(e.currentTarget, 0.94);
-    setCartAdded((prev) => ({ ...prev, [id]: !prev[id] }));
-  }, [pulseTactile]);
+    const activeSlide = slides[currentSlide];
+    const prod = activeSlide?.products?.find((p) => p.id === id);
+    if (prod) {
+      openQuickView({ ...prod, slideType: activeSlide.id }, e.currentTarget);
+    }
+  }, [slides, currentSlide, openQuickView, pulseTactile]);
 
   const handleNotifyMe = useCallback((e, id) => {
     e.stopPropagation();
@@ -315,7 +320,7 @@ function CricketCollection() {
                       product={product}
                       slideType={slide.id}
                       isWishlisted={Boolean(wishlist[product.id])}
-                      isInCart={Boolean(cartAdded[product.id])}
+                      isInCart={Boolean(cartAddedMap[product.id])}
                       isNotified={Boolean(notified[product.id])}
                       eagerImage={currentSlide === slideIdx}
                       onCardInteract={handleCardInteract}

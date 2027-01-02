@@ -14,6 +14,7 @@ import {
   TOP_FOOTWEAR_PRODUCTS,
 } from '../data/cricketCollectionData.js';
 import { pulseTactile, triggerHaptic } from '../utils/haptic.js';
+import { useQuickView } from '../context/QuickViewContext.jsx';
 import CricketProductCard from './CricketProductCard.jsx';
 
 const POPULAR_SEARCHES = [
@@ -484,8 +485,8 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
   const [filterQuery, setFilterQuery] = useState('');
   const [chipSyncQuery, setChipSyncQuery] = useState('');
   const [wishlist, setWishlist] = useState({});
-  const [cartAdded, setCartAdded] = useState({});
   const [notified, setNotified] = useState({});
+  const { openQuickView, cartAddedMap } = useQuickView();
 
   const rootRef = useRef(null);
   const backdropRef = useRef(null);
@@ -721,8 +722,11 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     e.stopPropagation();
     triggerHaptic(12);
     pulseTactile(e.currentTarget, 0.94);
-    setCartAdded((prev) => ({ ...prev, [id]: !prev[id] }));
-  }, []);
+    const prod = ALL_CATALOG_PRODUCTS.find((p) => p.id === id);
+    if (prod) {
+      openQuickView(prod, e.currentTarget);
+    }
+  }, [openQuickView]);
 
   const handleNotifyMe = useCallback((e, id) => {
     e.stopPropagation();
@@ -826,7 +830,7 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
                       product={product}
                       slideType={product.slideType}
                       isWishlisted={Boolean(wishlist[product.id])}
-                      isInCart={Boolean(cartAdded[product.id])}
+                      isInCart={Boolean(cartAddedMap[product.id])}
                       isNotified={Boolean(notified[product.id])}
                       eagerImage={isFiltering || idx < 5}
                       onCardInteract={handleCardInteract}
