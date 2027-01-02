@@ -34,6 +34,69 @@ const OVERLAY_KEYWORDS = [
   'Caps',
 ];
 
+function CategoryChipIcon({ term }) {
+  const props = {
+    className: 'search-chip-icon',
+    width: 15,
+    height: 15,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.75,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  };
+
+  switch (term) {
+    case 'Sneakers':
+      return (
+        <svg {...props}>
+          <path d="M3 16h18v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2z" />
+          <path d="M4 16l2.5-7 3.5 2 3-4 4 5h2a2 2 0 0 1 2 2v2" />
+        </svg>
+      );
+    case 'Cricket Shoes':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M7.5 4.8c2.2 4.2 2.2 10.2 0 14.4" />
+          <path d="M16.5 4.8c-2.2 4.2-2.2 10.2 0 14.4" />
+        </svg>
+      );
+    case 'Tshirts':
+      return (
+        <svg {...props}>
+          <path d="M6 4l3-1.5a3 3 0 0 0 6 0L18 4l3 3-2.5 3L17 8.5V20H7V8.5L5.5 10 3 7l3-3z" />
+        </svg>
+      );
+    case 'Caps':
+      return (
+        <svg {...props}>
+          <path d="M4 14a8 8 0 0 1 16 0v2H4v-2z" />
+          <path d="M16 14h5c.5 1.5-.5 2-2 2h-3" />
+        </svg>
+      );
+    case 'Jackets':
+      return (
+        <svg {...props}>
+          <path d="M8 3l4 2 4-2 4 3-1.5 5-2-.8V20H7.5v-9.8l-2 .8L4 6l4-3z" />
+          <line x1="12" y1="5" x2="12" y2="20" />
+        </svg>
+      );
+    case 'Running Shoes':
+      return (
+        <svg {...props}>
+          <path d="M3 17h18v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2z" />
+          <path d="M5 17l2-6 4 2 4-4 3 4h2a1 1 0 0 1 1 1v3" />
+          <line x1="2" y1="12" x2="5" y2="12" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
 function normalizeText(str = '') {
   return str.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -279,6 +342,8 @@ const SearchInputBar = memo(function SearchInputBar({
               ×
             </button>
           )}
+
+          <span className="search-overlay-divider" aria-hidden="true" />
 
           <button
             type="button"
@@ -632,7 +697,10 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
 
           {/* Popular Searches */}
           <div className="search-popular-section">
-            <h3 className="search-section-heading">Popular Searches</h3>
+            <div className="search-heading-row">
+              <h3 className="search-section-heading">POPULAR SEARCHES</h3>
+              <span className="search-heading-line" aria-hidden="true" />
+            </div>
             <div className="search-chips-row" role="list" aria-label="Popular Searches">
               {POPULAR_SEARCHES.map((term) => {
                 const isActive = normalizedFilter === normalizeText(term);
@@ -643,7 +711,8 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
                     className={`search-chip${isActive ? ' active' : ''}`}
                     onClick={(e) => handleChipClick(e, term)}
                   >
-                    {term}
+                    <CategoryChipIcon term={term} />
+                    <span>{term}</span>
                   </button>
                 );
               })}
@@ -652,11 +721,21 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
 
           {/* Top Products (Footwear only by default) / Filtered Search Results */}
           <div className="search-products-section">
-            <h3 className="search-section-heading">
-              {isFiltering
-                ? `Search Results (${displayedProducts.length})`
-                : 'Top Products'}
-            </h3>
+            <div className="search-heading-row">
+              <h3 className="search-section-heading">
+                {isFiltering ? (
+                  <>
+                    SEARCH RESULTS{' '}
+                    <span className="search-results-count">
+                      ({displayedProducts.length})
+                    </span>
+                  </>
+                ) : (
+                  'TOP PRODUCTS'
+                )}
+              </h3>
+              <span className="search-heading-line" aria-hidden="true" />
+            </div>
 
             {displayedProducts.length > 0 ? (
               <div
