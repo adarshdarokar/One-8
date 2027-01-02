@@ -4081,37 +4081,37 @@ body.mobile-menu-open {
   width: 100%;
   max-width: min(94vw, 1440px);
   margin: 0 auto;
-  padding: clamp(22px, 2.8vw, 36px) clamp(16px, 2.5vw, 36px) clamp(28px, 3vw, 44px);
+  padding: clamp(20px, 2.4vw, 32px) clamp(16px, 2.6vw, 40px) clamp(24px, 2.8vw, 36px);
 }
 
 .search-overlay-top {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.4vw, 18px);
-  margin-bottom: clamp(22px, 2.4vw, 32px);
+  gap: clamp(10px, 1.2vw, 16px);
+  margin-bottom: clamp(18px, 2vw, 26px);
 }
 
 .search-overlay-input-wrap {
   flex: 1;
   min-width: 0;
-  height: clamp(48px, 4vw, 58px);
-  padding: 0 clamp(14px, 1.4vw, 20px);
-  border: 1.5px solid #d4d4d4;
-  border-radius: 10px;
-  background: #fafafa;
+  height: clamp(46px, 3.6vw, 54px);
+  padding: 0 12px 0 clamp(14px, 1.3vw, 18px);
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: #ffffff;
   display: flex;
   align-items: center;
   gap: 12px;
-  transition: border-color 0.22s ease, background-color 0.22s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search-overlay-input-wrap:focus-within {
   border-color: #111111;
-  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.08);
 }
 
 .search-overlay-icon {
-  color: #555555;
+  color: #4a4a4a;
   flex-shrink: 0;
 }
 
@@ -4131,8 +4131,9 @@ body.mobile-menu-open {
   border: none;
   outline: none;
   font-family: var(--font-ui);
-  font-size: clamp(15px, 1.15vw, 18px);
+  font-size: clamp(14.5px, 1.05vw, 16.5px);
   font-weight: 500;
+  letter-spacing: 0.005em;
   color: #111111;
   caret-color: #111111;
   padding: 0;
@@ -4144,9 +4145,10 @@ body.mobile-menu-open {
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--font-ui);
-  font-size: clamp(15px, 1.15vw, 18px);
+  font-size: clamp(14.5px, 1.05vw, 16.5px);
   font-weight: 400;
-  color: #777777;
+  letter-spacing: 0.005em;
+  color: #767676;
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
@@ -4166,7 +4168,7 @@ body.mobile-menu-open {
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: #444444;
+  color: #4a4a4a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4190,10 +4192,10 @@ body.mobile-menu-open {
 }
 
 .search-overlay-close {
-  width: clamp(42px, 3.2vw, 48px);
-  height: clamp(42px, 3.2vw, 48px);
+  width: clamp(44px, 3.2vw, 48px);
+  height: clamp(44px, 3.2vw, 48px);
   border-radius: 50%;
-  border: 1.5px solid #d4d4d4;
+  border: 1px solid #d9d9d9;
   background: #ffffff;
   color: #111111;
   display: inline-flex;
@@ -4201,7 +4203,7 @@ body.mobile-menu-open {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -4213,42 +4215,48 @@ body.mobile-menu-open {
 
 .search-overlay-voice-note {
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 12.5px;
   color: #666666;
-  margin: -14px 0 18px;
+  margin: -10px 0 16px;
 }
 
 .search-popular-section {
-  margin-bottom: clamp(24px, 2.8vw, 36px);
+  margin-bottom: clamp(20px, 2.2vw, 28px);
 }
 
 .search-section-heading {
   font-family: var(--font-luxury);
-  font-size: clamp(16px, 1.35vw, 20px);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #111111;
+  font-size: clamp(14px, 1.05vw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  color: #161616;
   text-align: left;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
 
 .search-chips-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .search-chip {
-  height: 38px;
-  padding: 0 18px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: 9999px;
-  border: 1px solid #d0d0d0;
+  border: 1px solid #dcdcdc;
   background: #ffffff;
-  color: #111111;
+  color: #161616;
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
@@ -4267,10 +4275,10 @@ body.mobile-menu-open {
 
 .search-carousel-track {
   display: flex;
-  gap: 16px;
+  gap: clamp(12px, 1.25vw, 18px);
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 4px 2px 18px;
+  padding: 4px 2px 16px;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   cursor: grab;
@@ -4284,7 +4292,7 @@ body.mobile-menu-open {
 
 .search-carousel-track::-webkit-scrollbar {
   display: block;
-  height: 6px;
+  height: 5px;
 }
 
 .search-carousel-track::-webkit-scrollbar-track {
@@ -4299,14 +4307,70 @@ body.mobile-menu-open {
 
 .search-carousel-item {
   flex: 0 0 calc((100% - 64px) / 4.32);
-  min-width: 235px;
+  min-width: 232px;
   scroll-snap-align: start;
   contain: layout style paint;
 }
 
-.search-carousel-item .cricket-card {
+/* Scoped Search Overlay card clarity & sharpness (does not affect CricketCollection) */
+.search-overlay .cricket-card {
   height: 100%;
-  box-shadow: 0 4px 14px rgba(24, 18, 14, 0.05);
+  border-radius: 18px;
+  border: 1px solid #ece8e4;
+  background: #f8f7f5;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.search-overlay .cricket-card:hover {
+  border-color: #d8d3ce;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+
+.search-overlay .cricket-card--men-shoes .cricket-card-media {
+  aspect-ratio: 1 / 0.88;
+  padding: 10px 0 0;
+}
+
+.search-overlay .cricket-card--men-shoes .cricket-card-img {
+  transform: scale(1.22);
+  filter: none;
+  object-fit: contain;
+}
+
+.search-overlay .cricket-card--men-shoes:hover .cricket-card-img {
+  transform: scale(1.26);
+}
+
+.search-overlay .cricket-card-body {
+  padding: 8px 16px 16px;
+}
+
+.search-overlay .cricket-card-category {
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  color: #78736e;
+  margin-bottom: 3px;
+}
+
+.search-overlay .cricket-card-title {
+  font-size: clamp(13.5px, 1vw, 14.5px);
+  font-weight: 600;
+  line-height: 1.32;
+  color: #141414;
+  margin-bottom: 5px;
+}
+
+.search-overlay .cricket-card-rating {
+  font-size: 11.5px;
+  margin-bottom: 8px;
+}
+
+.search-overlay .cricket-card-price {
+  font-size: clamp(15px, 1.1vw, 16px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #111111;
+  margin-bottom: 10px;
 }
 
 .search-empty-state {
