@@ -192,11 +192,16 @@ const SearchInputBar = memo(function SearchInputBar({
     setText(externalQuery);
   }, [externalQuery]);
 
-  // Abort voice recognition on close/unmount
+  // Abort voice recognition and clean up handlers on close
   useEffect(() => {
     if (!isOpen && recognitionRef.current) {
+      const rec = recognitionRef.current;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      rec.onspeechend = null;
       try {
-        recognitionRef.current.abort();
+        rec.abort();
       } catch {}
       recognitionRef.current = null;
       setIsListening(false);
@@ -207,9 +212,15 @@ const SearchInputBar = memo(function SearchInputBar({
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       if (recognitionRef.current) {
+        const rec = recognitionRef.current;
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        rec.onspeechend = null;
         try {
-          recognitionRef.current.abort();
+          rec.abort();
         } catch {}
+        recognitionRef.current = null;
       }
     };
   }, []);
@@ -251,53 +262,109 @@ const SearchInputBar = memo(function SearchInputBar({
       triggerHaptic(12);
       pulseTactile(e.currentTarget, 0.94);
 
+      // Toggle off cleanly if already listening
+      if (isListening && recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+        return;
+      }
+
+      if (typeof window !== 'undefined' && !window.isSecureContext) {
+        setVoiceNote('Voice search requires an HTTPS connection or localhost.');
+        return;
+      }
+
       const SpeechRecognition =
         typeof window !== 'undefined' &&
         (window.SpeechRecognition || window.webkitSpeechRecognition);
 
       if (!SpeechRecognition) {
-        setVoiceNote('Voice search is not supported in this browser.');
+        setVoiceNote('Voice search is not supported in this browser. Try Chrome or Edge.');
         return;
       }
 
       try {
         if (recognitionRef.current) {
-          recognitionRef.current.abort();
+          const prev = recognitionRef.current;
+          prev.onresult = null;
+          prev.onerror = null;
+          prev.onend = null;
+          prev.onspeechend = null;
+          try {
+            prev.abort();
+          } catch {}
+          recognitionRef.current = null;
         }
+
         setVoiceNote('');
         const recognition = new SpeechRecognition();
         recognitionRef.current = recognition;
         recognition.lang = 'en-IN';
-        recognition.interimResults = false;
+        recognition.continuous = false;
+        recognition.interimResults = true;
         recognition.maxAlternatives = 1;
         setIsListening(true);
 
         recognition.onresult = (event) => {
-          const transcript = event.results?.[0]?.[0]?.transcript || '';
-          if (transcript) {
-            const clean = transcript.trim();
-            setText(clean);
-            onVoiceResult(clean);
+          let transcript = '';
+          let isFinal = false;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0]?.transcript || '';
+            if (event.results[i].isFinal) isFinal = true;
           }
+          const clean = transcript.trim();
+          if (clean) {
+            setText(clean);
+            if (isFinal) {
+              onVoiceResult(clean);
+            } else {
+              startTransition(() => onDebouncedQuery(clean));
+            }
+          }
+        };
+
+        recognition.onspeechend = () => {
+          try {
+            recognition.stop();
+          } catch {}
+        };
+
+        recognition.onerror = (event) => {
+          const errCode = event?.error;
           setIsListening(false);
           recognitionRef.current = null;
+          if (errCode === 'aborted') return;
+          if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+            setVoiceNote('Microphone permission denied. Please allow microphone access.');
+          } else if (errCode === 'audio-capture') {
+            setVoiceNote('No microphone found. Please connect a microphone and try again.');
+          } else if (errCode === 'network') {
+            setVoiceNote('Network error during voice recognition. Please check your connection.');
+          } else if (errCode === 'no-speech') {
+            setVoiceNote('No speech detected. Tap the microphone and speak clearly.');
+          } else {
+            setVoiceNote('Unable to capture voice input. Please try typing.');
+          }
         };
-        recognition.onerror = () => {
-          setIsListening(false);
-          recognitionRef.current = null;
-          setVoiceNote('Unable to capture voice input. Please try typing.');
-        };
+
         recognition.onend = () => {
-          setIsListening(false);
+          recognition.onresult = null;
+          recognition.onerror = null;
+          recognition.onend = null;
+          recognition.onspeechend = null;
           recognitionRef.current = null;
+          setIsListening(false);
         };
+
         recognition.start();
       } catch {
+        recognitionRef.current = null;
         setIsListening(false);
-        setVoiceNote('Voice search is unavailable right now.');
+        setVoiceNote('Voice search could not start. Check microphone permissions.');
       }
     },
-    [onVoiceResult]
+    [isListening, onDebouncedQuery, onVoiceResult]
   );
 
   return (
@@ -329,7 +396,14 @@ const SearchInputBar = memo(function SearchInputBar({
               onChange={handleChange}
               aria-label="Search ONE8 products"
             />
-            {!text && <SearchAnimatedPlaceholder active={isOpen} />}
+            {!text &&
+              (isListening ? (
+                <span className="search-overlay-listening" aria-live="polite">
+                  Listening...
+                </span>
+              ) : (
+                <SearchAnimatedPlaceholder active={isOpen} />
+              ))}
           </div>
 
           {text && (
