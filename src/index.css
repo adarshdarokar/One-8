@@ -4279,15 +4279,21 @@ body.mobile-menu-open {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 4px 2px 16px;
-  scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  will-change: scroll-position;
   cursor: grab;
   scrollbar-width: thin;
   scrollbar-color: #1a1a1a #eaeaea;
 }
 
-.search-carousel-track:active {
+.search-carousel-track:active,
+.search-carousel-track.is-dragging {
   cursor: grabbing;
+}
+
+.search-carousel-track.is-dragging .search-carousel-item {
+  pointer-events: none;
 }
 
 .search-carousel-track::-webkit-scrollbar {
@@ -4308,8 +4314,8 @@ body.mobile-menu-open {
 .search-carousel-item {
   flex: 0 0 calc((100% - 64px) / 4.32);
   min-width: 232px;
-  scroll-snap-align: start;
   contain: layout style paint;
+  transform: translateZ(0);
 }
 
 .search-carousel-item .cricket-card {

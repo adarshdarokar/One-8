@@ -353,7 +353,8 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
   const panelRef = useRef(null);
   const inputRef = useRef(null);
   const trackRef = useRef(null);
-  const dragStateRef = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
+  const dragRafRef = useRef(null);
+  const dragStateRef = useRef({ active: false, startX: 0, scrollLeft: 0, targetLeft: 0, moved: false });
 
   useEffect(() => {
     if (isOpen) {
@@ -511,10 +512,13 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     if (e.target.closest('button, [role="button"]')) return;
     const track = trackRef.current;
     if (!track) return;
+    // Do not intercept clicks on the native horizontal scrollbar area
+    if (e.clientY > track.getBoundingClientRect().top + track.clientHeight) return;
     dragStateRef.current = {
       active: true,
       startX: e.clientX,
       scrollLeft: track.scrollLeft,
+      targetLeft: track.scrollLeft,
       moved: false,
     };
   }, []);
@@ -524,12 +528,37 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
     const track = trackRef.current;
     if (!state.active || !track) return;
     const dx = e.clientX - state.startX;
-    if (Math.abs(dx) > 4) state.moved = true;
-    track.scrollLeft = state.scrollLeft - dx;
+    if (!state.moved && Math.abs(dx) > 4) {
+      state.moved = true;
+      track.classList.add('is-dragging');
+    }
+    state.targetLeft = state.scrollLeft - dx;
+    if (dragRafRef.current === null) {
+      dragRafRef.current = requestAnimationFrame(() => {
+        dragRafRef.current = null;
+        if (trackRef.current && dragStateRef.current.active) {
+          trackRef.current.scrollLeft = dragStateRef.current.targetLeft;
+        }
+      });
+    }
   }, []);
 
   const handleTrackPointerUp = useCallback(() => {
     dragStateRef.current.active = false;
+    if (dragRafRef.current !== null) {
+      cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
+    trackRef.current?.classList.remove('is-dragging');
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (dragRafRef.current !== null) {
+        cancelAnimationFrame(dragRafRef.current);
+        dragRafRef.current = null;
+      }
+    };
   }, []);
 
   const handleCardInteract = useCallback((e) => {
@@ -646,7 +675,7 @@ function SearchOverlay({ isOpen, onClose, returnFocusRef }) {
                       isWishlisted={Boolean(wishlist[product.id])}
                       isInCart={Boolean(cartAdded[product.id])}
                       isNotified={Boolean(notified[product.id])}
-                      eagerImage={idx < 5}
+                      eagerImage={isFiltering || idx < 5}
                       onCardInteract={handleCardInteract}
                       onToggleWishlist={handleToggleWishlist}
                       onAddToCart={handleAddToCart}
